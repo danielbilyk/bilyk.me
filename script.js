@@ -199,13 +199,13 @@ window.addEventListener('DOMContentLoaded', () => {
         return uniqueWisdomQuotes;
     }
     
-    // Load quotes from both sources
+    // Load quotes from both sources, with localStorage caching for external quotes
     async function loadQuotes() {
         if (isLoading || allQuotes.length > 0) return;
         isLoading = true;
-        
+
         try {
-            // Load talking points
+            // Load talking points (local, always fresh)
             const talkingPointsResponse = await fetch('/talking-points.json');
             if (talkingPointsResponse.ok) {
                 const talkingPointsData = await talkingPointsResponse.json();
@@ -219,18 +219,44 @@ window.addEventListener('DOMContentLoaded', () => {
                     });
                 });
             }
-            
-            // Load wisdom quotes
-            const wisdomResponse = await fetch('https://raw.githubusercontent.com/merlinmann/wisdom/refs/heads/master/wisdom.md');
-            if (wisdomResponse.ok) {
-                const wisdomContent = await wisdomResponse.text();
-                const wisdomQuotes = parseWisdomContent(wisdomContent);
+
+            // Load wisdom quotes with localStorage cache (refresh daily)
+            const CACHE_KEY = 'wisdom_quotes';
+            const CACHE_TS_KEY = 'wisdom_quotes_ts';
+            const ONE_DAY = 24 * 60 * 60 * 1000;
+
+            let wisdomQuotes = null;
+            try {
+                const cached = localStorage.getItem(CACHE_KEY);
+                const cachedTs = parseInt(localStorage.getItem(CACHE_TS_KEY) || '0', 10);
+                if (cached && (Date.now() - cachedTs) < ONE_DAY) {
+                    wisdomQuotes = JSON.parse(cached);
+                }
+            } catch (e) {
+                // localStorage unavailable or corrupted, proceed with fetch
+            }
+
+            if (!wisdomQuotes) {
+                const wisdomResponse = await fetch('https://raw.githubusercontent.com/merlinmann/wisdom/refs/heads/master/wisdom.md');
+                if (wisdomResponse.ok) {
+                    const wisdomContent = await wisdomResponse.text();
+                    wisdomQuotes = parseWisdomContent(wisdomContent);
+                    try {
+                        localStorage.setItem(CACHE_KEY, JSON.stringify(wisdomQuotes));
+                        localStorage.setItem(CACHE_TS_KEY, String(Date.now()));
+                    } catch (e) {
+                        // localStorage full or unavailable, continue without caching
+                    }
+                }
+            }
+
+            if (wisdomQuotes) {
                 allQuotes.push(...wisdomQuotes);
             }
         } catch (error) {
             console.log('Could not load all quote sources:', error);
         }
-        
+
         isLoading = false;
     }
     

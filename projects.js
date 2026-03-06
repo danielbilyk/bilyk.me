@@ -1,7 +1,7 @@
 const CONFIG = {
     MOBILE_BREAKPOINT: 768,
     RESIZE_DEBOUNCE: 150,
-    TRANSITION_DELAY: 1600,
+    TRANSITION_DELAY: 500,
     HOVER_DELAY: 50
 };
 
@@ -31,8 +31,7 @@ async function loadProjectsData() {
             : [];
 
         PROJECTS_DATA = normalized;
-        console.log('Projects data loaded successfully');
-        return data;
+        return normalized;
     } catch (error) {
         console.error('Error loading projects data:', error);
         PROJECTS_DATA = [];
@@ -151,9 +150,7 @@ class ProjectManager {
             }
         }
 
-        // Update sticky top alignment on viewport changes
-        this.updateStickyTopOffset();
-            this.updateDinoStickyTop();
+        this.updateDinoStickyTop();
     }
 
     /**
@@ -167,9 +164,8 @@ class ProjectManager {
 
         this.addEventListenerWithCleanup(window, 'resize', debouncedResize);
 
-        // Scroll handler to update sticky offset
+        // Scroll handler to update dino position
         const debouncedScroll = this.debounce(() => {
-            this.updateStickyTopOffset();
             this.updateDinoStickyTop();
         }, 50);
         this.addEventListenerWithCleanup(window, 'scroll', debouncedScroll);
@@ -379,9 +375,6 @@ class ProjectManager {
         // Add class to body to trigger dino hiding
         document.body.classList.add('project-viewing');
 
-        // Ensure sticky offset reflects current scroll position
-        this.updateStickyTopOffset();
-
         const performUpdate = () => {
             // Clear any hide timer that might be running
             if (this.timers.hideProject) {
@@ -447,6 +440,10 @@ class ProjectManager {
             // Update active state on project items
             this.updateActiveProjectItem(project.id);
 
+            // Save scroll position before locking body
+            this._savedScrollY = window.scrollY;
+            document.body.style.top = `-${this._savedScrollY}px`;
+
             // Show overlay immediately
             projectOverlay.classList.add('active');
             document.body.classList.add('overlay-active');
@@ -489,6 +486,25 @@ class ProjectManager {
             if (this.elements.backButton) {
                 this.elements.backButton.focus();
             }
+
+            // Trap focus inside overlay
+            this._focusTrapHandler = (e) => {
+                if (e.key !== 'Tab') return;
+                const focusable = projectOverlay.querySelectorAll(
+                    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+                );
+                if (focusable.length === 0) return;
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            };
+            document.addEventListener('keydown', this._focusTrapHandler);
 
         } catch (error) {
         }
@@ -661,6 +677,14 @@ class ProjectManager {
         try {
             projectOverlay.classList.remove('active');
             document.body.classList.remove('overlay-active');
+            document.body.style.top = '';
+            window.scrollTo(0, this._savedScrollY || 0);
+
+            // Remove focus trap
+            if (this._focusTrapHandler) {
+                document.removeEventListener('keydown', this._focusTrapHandler);
+                this._focusTrapHandler = null;
+            }
         } catch (error) {
         }
     }
@@ -701,10 +725,8 @@ class ProjectManager {
      */
     escapeHtml(text) {
         if (typeof text !== 'string') return '';
-        
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
+        const escapeMap = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+        return text.replace(/[&<>"']/g, m => escapeMap[m]);
     }
 
     /**
@@ -718,54 +740,6 @@ class ProjectManager {
             .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
             .replace(/\son\w+\s*=\s*["'][^"']*["']/gi, '')
             .replace(/javascript:/gi, '');
-    }
-
-    /**
-     * Compute and set sticky top offset so that the project image aligns as requested
-     */
-    updateStickyTopOffset() {
-        try {
-            if (this.state.isMobile) return;
-            const { projectContent } = this.elements;
-            if (!projectContent) return;
-
-            // Elements for reference
-            const heroIcon = document.querySelector('.hero-header .dino-userpic');
-            const hero = document.querySelector('.hero');
-            const sidebar = document.querySelector('.projects-sidebar');
-            const layout = document.querySelector('.projects-layout');
-            if (!layout) return;
-
-            const viewportTop = 0; // relative to viewport for sticky
-
-            const heroRect = hero?.getBoundingClientRect();
-            const iconRect = heroIcon?.getBoundingClientRect();
-            const sidebarRect = sidebar?.getBoundingClientRect();
-
-            let topOffset = 0;
-
-            // Case 1: Hero title visible -> align image top with hero icon top
-            if (heroRect && heroRect.bottom > 0) {
-                if (iconRect) {
-                    topOffset = Math.max(iconRect.top, 0);
-                } else {
-                    topOffset = Math.max(heroRect.top, 0);
-                }
-            } else if (sidebarRect && sidebarRect.top >= 0) {
-                // Case 2: Hero scrolled past but sidebar top visible -> align with sidebar top
-                topOffset = Math.max(sidebarRect.top, 0);
-            } else {
-                // Case 3: Neither hero nor sidebar visible -> stick to top
-                topOffset = viewportTop;
-            }
-
-            // Apply as CSS variable on the container root
-            const root = document.querySelector('.projects-page');
-            if (root) {
-                root.style.setProperty('--project-sticky-top', `${Math.round(topOffset)}px`);
-            }
-        } catch (e) {
-        }
     }
 
     /**
@@ -819,9 +793,7 @@ async function initializeProjects() {
         await loadProjectsData();
         projectsManager = new ProjectManager();
         
-        if (typeof window !== 'undefined') {
-            window.projectsManager = projectsManager;
-        }
+        window.projectsManager = projectsManager;
         
     } catch (error) {
         showProjectsLoadingError();
