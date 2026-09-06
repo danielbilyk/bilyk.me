@@ -1,0 +1,109 @@
+{
+  "name": "Daniel Bilyk",
+  "intro": "CTO at The Ukrainians Media and Product Manager at Veact. I build software and automation for B2B products and editorial teams.",
+  "skills": "Product discovery & roadmapping · B2B SaaS · Product analytics · API integrations · Workflow automation · AI assistants · Jira Service Management · Git",
+  "sections": [
+    {
+      "title": "Experience",
+      "pdf_only": false,
+      "items": [
+        {
+          "title": "Chief Technology Officer (CTO), The Ukrainians Media",
+          "date": "Aug 2026 - Present",
+          "points": []
+        },
+        {
+          "title": "Product Manager, Veact GmbH",
+          "date": "Remote | May 2023 - Present",
+          "points": [
+            "Lead discovery, roadmaps and delivery for core B2B SaaS products, working with engineering, Operations and Sales.",
+            "Develop AI-assisted localisation workflows, from a custom GPT for product operations to integration into Bitbucket build pipelines. Run practical AI workshops for non-technical teams.",
+            "Manage API integrations and security infrastructure, translating business requirements into technical work with engineering.",
+            "Introduced product analytics and established UI/UX standards to guide product decisions."
+          ]
+        },
+        {
+          "title": "Freelance Producer & Audio Engineer, The Ukrainians Media",
+          "date": "Remote | 2022 - 2026",
+          "points": [
+            "Produced podcasts from show development through audio engineering and distribution, including Editorial Podcast, Book Cover and Tender English.",
+            "Built internal tools and Slack assistants for editorial workflows. Selected examples are below."
+          ]
+        },
+        {
+          "title": "Product Specialist, Veact GmbH",
+          "date": "Munich, Germany | May 2021 - May 2023",
+          "points": [
+            "Built a Jira Service Management system for <strong>100+ employees</strong> across Marketing, Account Management and Product. Automated ticket triage, saving approximately <strong>20 hours of manual work per month</strong>.",
+            "Delivered landing-page and email-integration modules, from requirements and sprint planning through rollout.",
+            "Created and maintained the product knowledge base in Confluence."
+          ]
+        },
+        {
+          "title": "Working Student in Operations, Veact GmbH",
+          "date": "Munich, Germany | Jun 2018 - May 2021",
+          "points": [
+            "Co-managed a marketing operations pipeline delivering approximately <strong>10,000 personalised communications per month</strong>.",
+            "Introduced a central tracking system to make the team's workflow and bottlenecks visible."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Selected Projects",
+      "pdf_only": false,
+      "items": [
+        {
+          "title": "Anton - editorial AI assistant",
+          "date": "",
+          "points": [
+            "Built a Slack assistant that retrieves information from editorial knowledge bases, creates drafts from transcripts and syncs with Google Drive.",
+            "Implemented in Python with the Slack and OpenAI APIs, retrieval-augmented generation (RAG) and Docker."
+          ]
+        },
+        {
+          "title": "Transponster - transcription in Slack",
+          "date": "",
+          "points": [
+            "Built a bot that turns an audio or video file shared in Slack into a text transcript, a Google Doc and YouTube subtitles in one workflow.",
+            "Self-hosted in Docker, with ElevenLabs, Slack and Google Drive API integrations. <a href=\"https://github.com/danielbilyk/Transponster\">Source code on GitHub</a>."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Education",
+      "pdf_only": false,
+      "items": [
+        {
+          "title": "Technical University of Munich",
+          "date": "B.Sc. Political Science | 2017 – 2022",
+          "points": [
+            "Focused on technology, policy and society. Thesis: the impact of the EU's Digital Markets Act on Apple's core platform services."
+          ]
+        },
+        {
+          "title": "National University «Kyiv Aviation Institute»",
+          "date": "Aircraft Maintenance | 2014 – 2016",
+          "points": [
+            "Coursework in aircraft maintenance and engineering systems."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Outside Work",
+      "pdf_only": true,
+      "items": [
+        {
+          "title": "",
+          "date": "",
+          "points": [
+            "Cars, single-seater motorsport, tech history and indie-rock gigs. Running, photography and spontaneous road trips.",
+            "I also build birthday quests for friends. A real-life GTA helicopter mission is one of them: <a href=\"https://bilyk.me/projects\">bilyk.me/projects</a>."
+          ]
+        }
+      ]
+    }
+  ]
+}

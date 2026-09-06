@@ -1,0 +1,6 @@
+{
+  "snapshot_date": "2026-09-06",
+  "source": "https://raw.githubusercontent.com/merlinmann/wisdom/refs/heads/master/wisdom.md",
+  "sha256": "0c51196a80309e9bc80086512ec9942b225951a348cc1367a52ca66c62ec36cc",
+  "note": "Local snapshot of the quotes already used by the site. Render safely; refresh deliberately, never in the visitor browser."
+}

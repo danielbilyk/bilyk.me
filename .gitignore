@@ -1,0 +1,12 @@
+.DS_Store
+.idea/
+.cursor/
+.claude/
+venv/
+.venv/
+__pycache__/
+*.pyc
+/dist/
+/static/site/
+/projects/*.html
+/tmp/

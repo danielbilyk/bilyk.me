@@ -1,0 +1,69 @@
+<main id="main-content" class="cv-page">
+            <section class="hero-cv">
+                {{CV_PHOTO}}
+                <div class="hero-cv-text">
+                    <h1>Daniel Bilyk</h1>
+                    <p class="subtitle">{{CV_INTRO}}</p>
+<a href="/work/cv.pdf" class="download-cv-btn" download="Daniel-Bilyk-CV.pdf">Get as PDF</a>
+                </div>
+            </section>
+
+            <section class="connect-section">
+                <div class="connect-grid">
+                    <div class="connect-column">
+                        <h2>Contact</h2>
+                        <div class="contact-list">
+                            <a href="mailto:hey@bilyk.me" class="contact-item">
+                                <div class="contact-icon" aria-hidden="true">
+                                    <img src="/static/contact/email-logo.svg" alt="" class="icon-mono">
+                                    <img src="/static/contact/email-logo-color.svg" alt="" class="icon-color">
+                                </div>
+                                <span class="contact-name">hey@bilyk.me</span>
+                            </a>
+                            <a href="https://www.linkedin.com/in/danielbilyk/" target="_blank" rel="noopener" class="contact-item">
+                                <div class="contact-icon" aria-hidden="true">
+                                    <img src="/static/contact/linkedin-logo.png" alt="" class="icon-mono">
+                                    <img src="/static/contact/linkedin-logo-color.png" alt="" class="icon-color">
+                                </div>
+                                <span class="contact-name">LinkedIn</span>
+                            </a>
+                            <a href="https://github.com/danielbilyk" target="_blank" rel="noopener" class="contact-item">
+                                <div class="contact-icon" aria-hidden="true">
+                                    <img src="/static/contact/github-logo.png" alt="">
+                                </div>
+                                <span class="contact-name">GitHub</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="connect-column">
+                        <h2>Fluent in</h2>
+                        <div class="contact-list">
+                            <div class="contact-item">
+                                <div class="contact-icon" aria-hidden="true">
+                                    <img src="/static/contact/ua-flag.svg" alt="">
+                                </div>
+                                <span class="contact-name">Ukrainian</span>
+                            </div>
+                            <div class="contact-item">
+                                <div class="contact-icon" aria-hidden="true">
+                                    <img src="/static/contact/de-flag.svg" alt="">
+                                </div>
+                                <span class="contact-name">German</span>
+                            </div>
+                            <div class="contact-item">
+                                <div class="contact-icon" aria-hidden="true">
+                                    <img src="/static/contact/gb-flag.svg" alt="">
+                                </div>
+                                <span class="contact-name">English</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="connect-column">
+                        <h2>Skills</h2>
+                        <div class="skills-list">{{CV_SKILLS}}</div>
+                    </div>
+                </div>
+            </section>
+
+            {{CV_SECTIONS}}
+        </main>

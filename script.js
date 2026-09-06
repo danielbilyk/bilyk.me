@@ -1,421 +1,201 @@
-window.addEventListener('DOMContentLoaded', () => {
-    // --- Header Pill Navigation ---
-    const pillContainers = document.querySelectorAll('.pill-container');
+// Progressive enhancement only: text, navigation and project links are HTML.
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let explicitlyPaused = false;
+try { explicitlyPaused = localStorage.getItem('bilyk-motion') === 'paused'; } catch { /* Optional preference storage. */ }
+const motionAllowed = () => !reducedMotion.matches && !explicitlyPaused && !document.hidden;
+const initialized = new WeakSet();
+const visible = new Set();
+const observed = new Set();
 
-    pillContainers.forEach(container => {
-        const links = container.querySelectorAll('.nav-link');
-        const indicator = container.querySelector('.nav-indicator');
-        const activeLink = container.querySelector('.nav-link.active');
+function play(video) {
+    video.muted = true;
+    video.playsInline = true;
+    if (!video.src && video.dataset.src) video.src = video.dataset.src;
+    const playback = video.play();
+    if (playback) playback.catch(() => { /* Keep the still frame if the browser refuses motion. */ });
+}
 
-        function moveIndicator(target) {
-            if (!indicator || !target) return;
-            indicator.style.width = `${target.offsetWidth}px`;
-            indicator.style.left = `${target.offsetLeft}px`;
-            indicator.style.opacity = '1';
-        }
-
-        if (activeLink) {
-            // Small delay allows CSS and fonts to settle before measuring
-            setTimeout(() => moveIndicator(activeLink), 50);
-        }
-
-        links.forEach(link => {
-            link.addEventListener('mouseenter', () => moveIndicator(link));
-            
-            // Remove focus after clicking to prevent sticky focus state
-            link.addEventListener('click', (e) => {
-                // Small delay to let navigation start, then blur
-                setTimeout(() => {
-                    e.target.blur();
-                }, 100);
-            });
-        });
-
-        container.addEventListener('mouseleave', () => {
-            if (activeLink) {
-                moveIndicator(activeLink);
-            } else if (indicator) {
-                indicator.style.opacity = '0';
-            }
-        });
+function updateMotion() {
+    const running = motionAllowed();
+    document.documentElement.dataset.motion = running ? 'running' : 'paused';
+    document.querySelectorAll('.motion-toggle').forEach(button => {
+        button.hidden = reducedMotion.matches;
+        button.textContent = explicitlyPaused ? 'Play motion' : 'Pause motion';
+        button.setAttribute('aria-pressed', String(explicitlyPaused));
     });
-
-    // --- Waving Hand Animation Trigger ---
-    const waveEmoji = document.querySelector('.wave');
-    if (waveEmoji) {
-        setTimeout(() => {
-            waveEmoji.classList.add('wave-animation-active'); // A class to trigger the animation
-        }, 1000); // 1-second delay
-    }
-
-    // --- Dino Positioning ---
-    const dino = document.querySelector('.dino-on-line');
-    
-    function positionDino() {
-        if (!dino) return;
-        
-        // Find the appropriate line element based on page content
-        let targetLine = null;
-        
-        // Priority 1: Look for the footer section-divider (most reliable across all pages)
-        const footerDividers = document.querySelectorAll('.site-footer .section-divider');
-        if (footerDividers.length > 0) {
-            targetLine = footerDividers[0];
+    for (const element of observed) {
+        if (!element.isConnected) {
+            observed.delete(element);
+            visible.delete(element);
+            observer.unobserve(element);
+            continue;
         }
-        // Priority 2: Look for any section-divider if footer not found yet
-        else {
-            const dividers = document.querySelectorAll('.section-divider');
-            if (dividers.length > 0) {
-                // For pages with multiple dividers, use the last one (likely footer)
-                targetLine = dividers[dividers.length - 1];
-            }
-        }
-        
-        if (targetLine) {
-            const lineRect = targetLine.getBoundingClientRect();
-            // Wait a frame to ensure dino dimensions are available
-            requestAnimationFrame(() => {
-                const dinoHeight = dino.offsetHeight || 60; // Fallback height if not yet loaded
-                // Position the dino so its skateboard (bottom 15% of the image) sits on the line
-                const offsetFromLine = dinoHeight * 0.85;
-                dino.style.top = `${lineRect.top - offsetFromLine}px`;
-                
-            });
-        }
-    }
-
-    function setupDinoPositioning() {
-        if (!dino) return;
-        
-        positionDino();
-        
-        // Add event listeners for dynamic repositioning
-        window.addEventListener('resize', positionDino);
-        window.addEventListener('scroll', positionDino);
-    }
-
-    function waitForFooterAndImage() {
-        const footerExists = document.querySelector('.site-footer');
-        const dinoLoaded = dino && (dino.complete || dino.offsetHeight > 0);
-        
-        
-        if (footerExists && dinoLoaded) {
-            // Wait 2 seconds, then position and start animation
-            setTimeout(() => {
-                setupDinoPositioning();
-                dino.classList.add('skating');
-            }, 2000); // 2-second delay
-            return;
-        }
-        
-        // If footer doesn't exist yet, watch for it
-        if (!footerExists) {
-            const observer = new MutationObserver((mutations) => {
-                for (const mutation of mutations) {
-                    if (mutation.type === 'childList') {
-                        for (const node of mutation.addedNodes) {
-                            if (node.nodeType === Node.ELEMENT_NODE && 
-                                (node.classList?.contains('site-footer') || 
-                                 node.querySelector?.('.site-footer'))) {
-                                observer.disconnect();
-                                // Footer added, try positioning again
-                                setTimeout(waitForFooterAndImage, 50);
-                                return;
-                            }
-                        }
-                    }
-                }
-            });
-            
-            observer.observe(document.body, { 
-                childList: true, 
-                subtree: true 
-            });
-            
-            // Also check periodically in case observer misses it
-            setTimeout(waitForFooterAndImage, 200);
-        }
-        
-        // If dino not loaded yet, wait for it
-        if (!dinoLoaded && dino) {
-            if (!dino.complete) {
-                dino.addEventListener('load', () => {
-                    waitForFooterAndImage();
-                }, { once: true });
-            }
-            // Also try again after a short delay
-            setTimeout(waitForFooterAndImage, 100);
-        }
-    }
-
-    // Start parsing Wisdoms
-    if (dino) {
-        waitForFooterAndImage();
-    }
-
-    let allQuotes = [];
-    let isLoading = false;
-    
-    function renderMarkdown(text) {
-        return text
-            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-            .replace(/\*(.*?)\*/g, '<em>$1</em>')
-            .replace(/_(.*?)_/g, '<em>$1</em>');
-    }
-    
-    function parseWisdomContent(content) {
-        const wisdomQuotes = [];
-        const lines = content.split('\n');
-        
-        let startParsing = false;
-        for (const line of lines) {
-            if (line.includes('## The Wisdom So Far')) {
-                startParsing = true;
-                continue;
-            }
-            
-            if (startParsing && line.includes('## Works Cited')) {
-                break;
-            }
-            
-            if (startParsing && line.trim().startsWith('- ') && 
-                !line.includes('<!--') && !line.includes('<hr id=')) {
-                const quote = line.substring(2).trim();
-                if (quote.length > 0) {
-                    wisdomQuotes.push({
-                        text: quote,
-                        source: 'The Wisdom Project',
-                        link: 'https://github.com/merlinmann/wisdom/blob/master/wisdom.md'
-                    });
-                }
-            }
-        }
-        
-        // Remove duplicates based on text content
-        const uniqueWisdomQuotes = wisdomQuotes.filter((quote, index, array) => 
-            array.findIndex(q => q.text === quote.text) === index
-        );
-        
-        return uniqueWisdomQuotes;
-    }
-    
-    // Load quotes from both sources, with localStorage caching for external quotes
-    async function loadQuotes() {
-        if (isLoading || allQuotes.length > 0) return;
-        isLoading = true;
-
-        try {
-            // Load talking points (local, always fresh)
-            const talkingPointsResponse = await fetch('/talking-points.json');
-            if (talkingPointsResponse.ok) {
-                const talkingPointsData = await talkingPointsResponse.json();
-                talkingPointsData.projects.forEach(project => {
-                    project.points.forEach(point => {
-                        allQuotes.push({
-                            text: point,
-                            source: project.name,
-                            link: project.link
-                        });
-                    });
-                });
-            }
-
-            // Load wisdom quotes with localStorage cache (refresh daily)
-            const CACHE_KEY = 'wisdom_quotes';
-            const CACHE_TS_KEY = 'wisdom_quotes_ts';
-            const ONE_DAY = 24 * 60 * 60 * 1000;
-
-            let wisdomQuotes = null;
-            try {
-                const cached = localStorage.getItem(CACHE_KEY);
-                const cachedTs = parseInt(localStorage.getItem(CACHE_TS_KEY) || '0', 10);
-                if (cached && (Date.now() - cachedTs) < ONE_DAY) {
-                    wisdomQuotes = JSON.parse(cached);
-                }
-            } catch (e) {
-                // localStorage unavailable or corrupted, proceed with fetch
-            }
-
-            if (!wisdomQuotes) {
-                const wisdomResponse = await fetch('https://raw.githubusercontent.com/merlinmann/wisdom/refs/heads/master/wisdom.md');
-                if (wisdomResponse.ok) {
-                    const wisdomContent = await wisdomResponse.text();
-                    wisdomQuotes = parseWisdomContent(wisdomContent);
-                    try {
-                        localStorage.setItem(CACHE_KEY, JSON.stringify(wisdomQuotes));
-                        localStorage.setItem(CACHE_TS_KEY, String(Date.now()));
-                    } catch (e) {
-                        // localStorage full or unavailable, continue without caching
-                    }
-                }
-            }
-
-            if (wisdomQuotes) {
-                allQuotes.push(...wisdomQuotes);
-            }
-        } catch (error) {
-            console.log('Could not load all quote sources:', error);
-        }
-
-        isLoading = false;
-    }
-    
-    // Create and position tooltip
-    function showTooltip(clickEvent, quote) {
-        // Remove any existing tooltip
-        const existingTooltip = document.querySelector('.dino-tooltip');
-        if (existingTooltip) {
-            existingTooltip.remove();
-        }
-        
-        // Create tooltip element
-        const tooltip = document.createElement('div');
-        tooltip.className = 'dino-tooltip';
-        
-        const quoteText = document.createElement('div');
-        quoteText.className = 'quote-text';
-        quoteText.innerHTML = renderMarkdown(quote.text);
-        
-        const quoteSource = document.createElement('p');
-        quoteSource.className = 'quote-source';
-        quoteSource.innerHTML = `<a href="${quote.link}" target="_blank" rel="noopener">${quote.source}</a>`;
-        
-        tooltip.appendChild(quoteText);
-        tooltip.appendChild(quoteSource);
-        document.body.appendChild(tooltip);
-        
-        // Position tooltip
-        const rect = clickEvent.target.getBoundingClientRect();
-        const tooltipRect = tooltip.getBoundingClientRect();
-        
-        // Calculate position (always center below the dino)
-        let left = rect.left + (rect.width / 2) - (tooltipRect.width / 2);
-        let top = rect.bottom + 16;
-        
-        // Ensure tooltip stays within viewport horizontally
-        const padding = 16;
-        left = Math.max(padding, Math.min(left, window.innerWidth - tooltipRect.width - padding));
-        
-        tooltip.style.left = `${left}px`;
-        tooltip.style.top = `${top}px`;
-        
-        // Show tooltip with animation
-        requestAnimationFrame(() => {
-            tooltip.classList.add('show');
-        });
-        
-        // Hide tooltip on click elsewhere
-        const hideTooltip = (event) => {
-            if (!tooltip.contains(event.target) && event.target !== clickEvent.target) {
-                tooltip.classList.remove('show');
-                setTimeout(() => {
-                    if (tooltip.parentNode) {
-                        tooltip.remove();
-                    }
-                }, 300);
-                document.removeEventListener('click', hideTooltip);
-            }
-        };
-        
-        setTimeout(() => {
-            document.addEventListener('click', hideTooltip);
-        }, 100);
-    }
-    
-    // Add click handlers to dino images
-    const dinoImages = document.querySelectorAll('.dino-userpic');
-    dinoImages.forEach(dinoImg => {
-        dinoImg.addEventListener('click', async (event) => {
-            event.stopPropagation();
-            
-            // Load quotes if not already loaded
-            await loadQuotes();
-            
-            if (allQuotes.length === 0) {
-                showTooltip(event, {
-                    text: "Crocodiles walk whilst lying down.",
-                    source: "Dino",
-                    link: "#"
-                });
-                return;
-            }
-            
-            // Get random quote
-            const randomQuote = allQuotes[Math.floor(Math.random() * allQuotes.length)];
-            showTooltip(event, randomQuote);
-        });
-    });
-    
-    // Preload quotes when page loads
-    loadQuotes();
-
-    // Handle CV photo loading states (work page only)
-    const container = document.getElementById('cv-photo-container');
-    const mainPhoto = document.getElementById('cv-photo-main');
-    const hoverPhoto = document.getElementById('cv-photo-hover');
-    
-    if (container && mainPhoto && hoverPhoto) {
-        let loadTimeout = null;
-        
-        const markAsLoaded = () => {
-            container.classList.add('loaded');
-            if (loadTimeout) clearTimeout(loadTimeout);
-        };
-        
-        // Error state: if main photo fails to load within 5 seconds, show error
-        loadTimeout = setTimeout(() => {
-            container.classList.add('loaded'); // Stop loading animation
-            console.warn('CV photo loading timeout');
-        }, 5000);
-        
-        // Handle main photo - mark as loaded once it's ready
-        if (mainPhoto.complete && mainPhoto.naturalHeight !== 0) {
-            markAsLoaded();
+        if (element instanceof HTMLVideoElement) {
+            if (running && visible.has(element) && element.dataset.autoplay === 'true') play(element);
+            else if (!running || !visible.has(element)) element.pause();
         } else {
-            mainPhoto.addEventListener('load', () => {
-                markAsLoaded();
-            });
-            mainPhoto.addEventListener('error', () => {
-                markAsLoaded(); // Stop loading animation even on error
-                console.error('Failed to load main CV photo');
-            });
+            if (!element.dataset.stillSrc) element.dataset.stillSrc = element.src;
+            const src = running && visible.has(element) ? element.dataset.motionSrc : element.dataset.stillSrc;
+            if (src && element.src !== new URL(src, location.href).href) element.src = src;
         }
-        
-        // Lazy load hover photo on first mouseover or touch
-        let hoverPhotoLoaded = false;
-        const loadHoverPhoto = () => {
-            if (hoverPhotoLoaded) return;
-            hoverPhotoLoaded = true;
-            
-            const dataSrc = hoverPhoto.getAttribute('data-src');
-            if (dataSrc) {
-                hoverPhoto.src = dataSrc;
-                hoverPhoto.removeAttribute('data-src');
-                
-                hoverPhoto.addEventListener('error', () => {
-                    console.error('Failed to load hover CV photo');
-                });
+    }
+    const photo = document.querySelector('[data-photo-button]');
+    const video = photo?.querySelector('video');
+    if (video) {
+        if (running && photo.dataset.alternate === 'true') play(video);
+        else video.pause();
+    }
+}
+
+const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+    }
+    updateMotion();
+}, { rootMargin: '80px' });
+
+function activateMedia(root = document) {
+    for (const image of root.querySelectorAll('img[data-src]')) {
+        // Set sizes/srcset before src so the browser selects a single candidate.
+        if (image.dataset.srcset) image.srcset = image.dataset.srcset;
+        image.src = image.dataset.src;
+        delete image.dataset.src;
+        delete image.dataset.srcset;
+    }
+    for (const element of root.querySelectorAll('[data-motion-src], video[data-autoplay]')) {
+        if (observed.has(element)) continue;
+        observed.add(element);
+        observer.observe(element);
+    }
+    for (const media of root.querySelectorAll('.project-image img, .project-image video')) {
+        if (initialized.has(media)) continue;
+        initialized.add(media);
+        const fail = () => {
+            media.hidden = true;
+            const message = media.parentElement.querySelector('.media-error');
+            if (message) {
+                message.hidden = false;
+                message.textContent = media instanceof HTMLVideoElement ? 'Video unavailable. The story is still here.' : 'Image unavailable. The story is still here.';
             }
         };
-        
-        // Trigger lazy load on hover or touch
-        container.addEventListener('mouseenter', loadHoverPhoto, { once: true });
-        container.addEventListener('touchstart', loadHoverPhoto, { once: true });
-        
-        // For accessibility: also lazy load on focus
-        container.addEventListener('focus', loadHoverPhoto, { once: true });
-        
-        // Toggle photo on click/tap for mobile
-        container.addEventListener('click', () => {
-            container.classList.toggle('photo-toggled');
-        });
+        media.addEventListener('error', fail);
+        if (media instanceof HTMLImageElement && media.complete && !media.naturalWidth && media.getAttribute('src')) fail();
     }
+}
 
-    const pdfBtn = document.getElementById('generate-pdf-btn');
-    if (pdfBtn) {
-        pdfBtn.addEventListener('click', function() {
-            window.open('/work/cv.pdf', '_blank');
-        });
+for (const button of document.querySelectorAll('.motion-toggle')) {
+    button.addEventListener('click', () => {
+        explicitlyPaused = !explicitlyPaused;
+        try { localStorage.setItem('bilyk-motion', explicitlyPaused ? 'paused' : 'playing'); } catch { /* Optional preference storage. */ }
+        updateMotion();
+    });
+}
+reducedMotion.addEventListener('change', updateMotion);
+document.addEventListener('visibilitychange', updateMotion);
+document.addEventListener('site:content', () => { activateMedia(); updateMotion(); });
+activateMedia();
+updateMotion();
+
+// Quotes never become HTML. The local snapshot is fetched only on first use.
+const quoteButton = document.querySelector('[data-quote-button]');
+const bubble = document.querySelector('#dino-quote');
+let quoteRequest;
+let quoteVersion = 0;
+const fallback = { text: 'Crocodiles walk whilst lying down.', source: 'Dino', link: null };
+
+function formattedText(element, text) {
+    element.replaceChildren();
+    for (const token of String(text).split(/(\*\*[^*]+\*\*|\*[^*]+\*|_[^_]+_)/g)) {
+        let child;
+        if (token.startsWith('**') && token.endsWith('**') && token.length > 4) {
+            child = document.createElement('strong'); child.textContent = token.slice(2, -2);
+        } else if ((token.startsWith('*') && token.endsWith('*')) || (token.startsWith('_') && token.endsWith('_'))) {
+            child = document.createElement('em'); child.textContent = token.slice(1, -1);
+        } else child = document.createTextNode(token);
+        element.append(child);
     }
+}
 
-});
+function positionQuote() {
+    if (!bubble || bubble.hidden) return;
+    const anchor = quoteButton.getBoundingClientRect();
+    const rect = bubble.getBoundingClientRect();
+    const availableHeight = window.visualViewport?.height || innerHeight;
+    const below = anchor.bottom + 12;
+    const top = below + rect.height <= availableHeight - 16 ? below : Math.max(16, anchor.top - rect.height - 12);
+    const left = Math.max(16, Math.min(anchor.left + anchor.width / 2 - rect.width / 2, innerWidth - rect.width - 16));
+    bubble.style.left = `${left}px`;
+    bubble.style.top = `${top}px`;
+}
+
+function displayQuote(quote) {
+    formattedText(bubble.querySelector('.quote-text'), quote.text);
+    const source = bubble.querySelector('.quote-source');
+    source.textContent = quote.source;
+    source.removeAttribute('href');
+    if (quote.link) {
+        try {
+            const url = new URL(quote.link);
+            if (url.protocol === 'https:' || url.protocol === 'http:') source.href = url.href;
+        } catch { /* The attribution remains plain text for an invalid URL. */ }
+    }
+    positionQuote();
+}
+
+function closeQuote(restoreFocus = false) {
+    if (!bubble || bubble.hidden) return;
+    quoteVersion++;
+    bubble.hidden = true;
+    quoteButton.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) quoteButton.focus({ preventScroll: true });
+}
+
+if (quoteButton && bubble) {
+    quoteButton.addEventListener('click', async () => {
+        const version = ++quoteVersion;
+        bubble.hidden = false;
+        quoteButton.setAttribute('aria-expanded', 'true');
+        displayQuote(fallback);
+        if (!quoteRequest) {
+            quoteRequest = fetch(document.body.dataset.quotesSrc)
+                .then(response => { if (!response.ok) throw new Error('Quote snapshot unavailable'); return response.json(); })
+                .then(quotes => Array.isArray(quotes) ? quotes.filter(q => typeof q?.text === 'string' && typeof q?.source === 'string') : [])
+                .catch(() => { quoteRequest = null; return []; });
+        }
+        const quotes = await quoteRequest;
+        if (version !== quoteVersion || bubble.hidden) return;
+        displayQuote(quotes.length ? quotes[Math.floor(Math.random() * quotes.length)] : fallback);
+    });
+    document.addEventListener('click', event => {
+        if (!bubble.contains(event.target) && !quoteButton.contains(event.target)) closeQuote();
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !bubble.hidden) { event.stopPropagation(); closeQuote(true); }
+    });
+    window.addEventListener('resize', positionQuote, { passive: true });
+    window.addEventListener('scroll', () => closeQuote(), { passive: true });
+}
+
+// A real button keeps the cone accessible on touch, mouse, and keyboard.
+const photoButton = document.querySelector('[data-photo-button]');
+if (photoButton) {
+    const video = photoButton.querySelector('video');
+    let pinned = false;
+    let hovering = false;
+    let failed = false;
+    function showAlternate() {
+        const show = !failed && (pinned || hovering);
+        photoButton.dataset.alternate = String(show);
+        photoButton.setAttribute('aria-pressed', String(pinned));
+        photoButton.setAttribute('aria-label', pinned ? 'Show the professional photo' : 'See a somewhat less professional photo');
+        if (show && motionAllowed()) play(video);
+        else video.pause();
+    }
+    photoButton.addEventListener('click', () => { pinned = !pinned; showAlternate(); });
+    photoButton.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') { hovering = true; showAlternate(); }
+    });
+    photoButton.addEventListener('pointerleave', () => { hovering = false; showAlternate(); });
+    video.addEventListener('error', () => { failed = true; pinned = false; showAlternate(); });
+}

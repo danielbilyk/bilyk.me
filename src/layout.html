@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" data-motion="paused">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{TITLE}}</title>
+    <meta name="description" content="{{DESCRIPTION}}">
+    <link rel="canonical" href="https://bilyk.me{{PATH}}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://bilyk.me{{PATH}}">
+    <meta property="og:title" content="{{TITLE}}">
+    <meta property="og:description" content="{{DESCRIPTION}}">
+    <meta property="og:image" content="https://bilyk.me{{SOCIAL_IMAGE}}">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{TITLE}}">
+    <meta name="twitter:description" content="{{DESCRIPTION}}">
+    <meta name="twitter:image" content="https://bilyk.me{{SOCIAL_IMAGE}}">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" href="{{FAVICON}}" type="image/png" sizes="96x96">
+    <link rel="apple-touch-icon" href="{{TOUCH_ICON}}">
+    <link rel="stylesheet" href="{{STYLESHEET}}">
+    <script src="{{SCRIPT}}" type="module"></script>
+    {{PAGE_SCRIPT}}
+</head>
+<body class="{{BODY_CLASS}}" data-quotes-src="{{QUOTES}}">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div class="container">
+        <header class="site-header">
+            <nav aria-label="Main navigation" class="pill-container">{{NAVIGATION}}</nav>
+        </header>
+        {{CONTENT}}
+        {{FOOTER}}
+    </div>
+</body>
+</html>

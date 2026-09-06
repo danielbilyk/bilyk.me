@@ -1,0 +1,27 @@
+<main id="main-content">
+    <section class="hero">
+        <div class="hero-header">
+            {{AVATAR}}
+            <h1>Projects</h1>
+        </div>
+        <p class="subtitle">I like doing things. Here is a collection of some of the things I've done.</p>
+    </section>
+    <div class="projects-layout" data-projects>
+        <nav class="projects-sidebar" aria-label="Projects">
+            <ul class="projects-list">{{PROJECT_LIST}}</ul>
+        </nav>
+        <div class="project-detail" id="project-detail">
+            <div class="project-empty" {{EMPTY_HIDDEN}}>
+                <img class="dino-neck" src="{{NECK_STILL}}" data-motion-src="{{NECK}}" width="397" height="298" alt="A curious dinosaur keeping the projects company." decoding="async">
+            </div>
+            <div id="selected-project">{{SELECTED_PROJECT}}</div>
+        </div>
+    </div>
+    {{PROJECT_TEMPLATES}}
+</main>
+<dialog id="project-dialog" aria-labelledby="selected-project-title">
+    <div class="project-dialog-header">
+        <button type="button" class="back-button" data-close-project autofocus><span aria-hidden="true">←</span> Projects</button>
+    </div>
+    <div id="dialog-project"></div>
+</dialog>

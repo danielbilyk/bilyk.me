@@ -1,49 +1,43 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-motion="paused">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Say Hi | Daniel Bilyk</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Say hi — Daniel Bilyk</title>
     <meta name="description" content="Come say hi on the internet!">
-    
+    <link rel="canonical" href="https://bilyk.me/say-hi">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://bilyk.me/say-hi">
-    <meta property="og:title" content="Say Hi | Daniel Bilyk">
+    <meta property="og:title" content="Say hi — Daniel Bilyk">
     <meta property="og:description" content="Come say hi on the internet!">
-    <meta property="og:image" content="https://bilyk.me/static/dino-userpic.png">
+    <meta property="og:image" content="https://bilyk.me/static/optimized/dino-avatar-180.f0ceabec4fa2.webp">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Say hi — Daniel Bilyk">
+    <meta name="twitter:description" content="Come say hi on the internet!">
+    <meta name="twitter:image" content="https://bilyk.me/static/optimized/dino-avatar-180.f0ceabec4fa2.webp">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" href="/static/site/dino-favicon-96x96.bf08de663a2b.png" type="image/png" sizes="96x96">
+    <link rel="apple-touch-icon" href="/static/site/dino-apple-touch-icon.ef8db19a4282.png">
+    <link rel="stylesheet" href="/static/site/style.71a8536aa411.css">
+    <script src="/static/site/script.79a3b848a17f.js" type="module"></script>
     
-    <meta property="twitter:card" content="summary">
-    <meta property="twitter:url" content="https://bilyk.me/say-hi">
-    <meta property="twitter:title" content="Say Hi | Daniel Bilyk">
-    <meta property="twitter:description" content="Come say hi on the internet!">
-    <meta property="twitter:image" content="https://bilyk.me/static/dino-userpic.png">
-    
-    <link rel="stylesheet" href="/style.css">
-    <link rel="icon" href="/static/favicon/dino-favicon.ico" type="image/x-icon">
-    <link rel="icon" href="/static/favicon/dino-favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/static/favicon/dino-apple-touch-icon.png">
-    
-    <script src="/footer.js" defer></script>
-    <script src="/script.js" defer></script>
 </head>
-<body class="say-hi-page">
+<body class="say-hi-page" data-quotes-src="/static/site/quotes.7b65f3ba7500.json">
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <div class="container">
-        <header class="fade-in">
-            <nav>
-                <div class="nav-links pill-container">
-                    <a href="/" class="nav-link">Home</a>
-                    <a href="/projects" class="nav-link">Projects</a>
-                    <a href="/work" class="nav-link">Work</a>
-                    <a href="/say-hi" class="nav-link active">Connect</a>
-                    <div class="nav-indicator"></div>
-                </div>
-            </nav>
+        <header class="site-header">
+            <nav aria-label="Main navigation" class="pill-container"><a class="nav-link" href="/">Home</a>
+<a class="nav-link" href="/projects">Projects</a>
+<a class="nav-link" href="/work">Work</a>
+<a class="nav-link" href="/say-hi" aria-current="page">Connect</a></nav>
         </header>
-
-        <main class="fade-in">
+        <main id="main-content" >
             <section class="hero">
                 <div class="hero-header">
-                    <img src="/static/dino-userpic.png" alt="Cartoon dinosaur mascot on a light-blue background" class="dino-userpic">
+                    <span class="dino-quote-anchor">
+<button class="dino-button" type="button" aria-label="A little wisdom from a dinosaur" aria-expanded="false" aria-controls="dino-quote" data-quote-button>
+<img class="dino-userpic" src="/static/optimized/dino-avatar-120.e20acfa23abf.webp" srcset="/static/optimized/dino-avatar-120.e20acfa23abf.webp 2x, /static/optimized/dino-avatar-180.f0ceabec4fa2.webp 3x" width="60" height="60" alt="Dinosaur mascot"></button>
+<span class="dino-tooltip" id="dino-quote" role="status" hidden><span class="quote-text"></span><a class="quote-source" target="_blank" rel="noopener noreferrer"></a></span></span>
                     <h1>Say hi!</h1>
                 </div>
                 <p class="subtitle">
@@ -54,60 +48,58 @@
             <section class="connect-section">
                 <div class="connect-grid">
                     <div class="connect-column">
-                        <h3>Contact</h3>
+                        <h2>Contact</h2>
                         <div class="contact-list">
                             <a href="mailto:hey@bilyk.me" class="contact-item">
-                                <div class="contact-icon">
-                                    <img src="/static/contact/email-logo.svg" alt="Email icon" class="icon-mono">
-                                    <img src="/static/contact/email-logo-color.svg" alt="Email icon" class="icon-color">
+                                <div class="contact-icon" aria-hidden="true">
+                                    <img src="/static/contact/email-logo.svg" alt="" class="icon-mono">
+                                    <img src="/static/contact/email-logo-color.svg" alt="" class="icon-color">
                                 </div>
                                 <span class="contact-name">hey@bilyk.me</span>
                             </a>
                             <a href="https://www.linkedin.com/in/danielbilyk/" target="_blank" rel="noopener" class="contact-item">
-                                <div class="contact-icon">
-                                    <img src="/static/contact/linkedin-logo.png" alt="LinkedIn icon" class="icon-mono">
-                                    <img src="/static/contact/linkedin-logo-color.png" alt="LinkedIn icon" class="icon-color">
+                                <div class="contact-icon" aria-hidden="true">
+                                    <img src="/static/contact/linkedin-logo.png" alt="" class="icon-mono">
+                                    <img src="/static/contact/linkedin-logo-color.png" alt="" class="icon-color">
                                 </div>
                                 <span class="contact-name">LinkedIn</span>
                             </a>
                             <a href="https://github.com/danielbilyk" target="_blank" rel="noopener" class="contact-item">
-                                <div class="contact-icon">
-                                    <img src="/static/contact/github-logo.png" alt="GitHub icon">
+                                <div class="contact-icon" aria-hidden="true">
+                                    <img src="/static/contact/github-logo.png" alt="">
                                 </div>
                                 <span class="contact-name">GitHub</span>
                             </a>
                         </div>
                     </div>
                     <div class="connect-column">
-                        <h3 class="vibe-check-header">
-                            <span style="animation-delay: 0.1s;">V</span><span style="animation-delay: 0.2s;">i</span><span style="animation-delay: 0.3s;">b</span><span style="animation-delay: 0.4s;">e</span><span style="animation-delay: 0.5s;"> </span><span style="animation-delay: 0.6s;">c</span><span style="animation-delay: 0.7s;">h</span><span style="animation-delay: 0.8s;">e</span><span style="animation-delay: 0.9s;">c</span><span style="animation-delay: 1.0s;">k</span>
-                        </h3>
+                        <h2 class="vibe-check-header">Vibe check <img class="vibe-nails" src="/static/optimized/nails-still.5bba075aa014.webp" data-motion-src="/static/optimized/nails.ed3774d5a341.webp" width="48" height="48" alt="" loading="lazy"></h2>
                         <div class="vibe-grid">
                             <a href="https://music.apple.com/profile/daniel_bilyk" target="_blank" rel="noopener" class="contact-item">
-                                <div class="contact-icon">
-                                    <img src="/static/contact/apple-music-logo.svg" alt="Apple Music icon" class="icon-mono">
-                                    <img src="/static/contact/apple-music-logo-color.svg" alt="Apple Music icon" class="icon-color">
+                                <div class="contact-icon" aria-hidden="true">
+                                    <img src="/static/contact/apple-music-logo.svg" alt="" class="icon-mono">
+                                    <img src="/static/contact/apple-music-logo-color.svg" alt="" class="icon-color">
                                 </div>
                                 <span class="contact-name">Apple Music</span>
                             </a>
                             <a href="https://open.spotify.com/user/h42nenxcsz7c0i458kqt1g7gj" target="_blank" rel="noopener" class="contact-item">
-                                <div class="contact-icon">
-                                    <img src="/static/contact/spotify-logo.png" alt="Spotify icon" class="icon-mono">
-                                    <img src="/static/contact/spotify-logo-color.png" alt="Spotify icon" class="icon-color">
+                                <div class="contact-icon" aria-hidden="true">
+                                    <img src="/static/contact/spotify-logo.png" alt="" class="icon-mono">
+                                    <img src="/static/contact/spotify-logo-color.png" alt="" class="icon-color">
                                 </div>
                                 <span class="contact-name">Spotify</span>
                             </a>
                             <a href="https://letterboxd.com/usernameisdani/" target="_blank" rel="noopener" class="contact-item">
-                              <div class="contact-icon">
-                                  <img src="/static/contact/letterboxd-logo.svg" alt="Letterboxd icon" class="icon-mono">
-                                  <img src="/static/contact/letterboxd-logo-color.svg" alt="Letterboxd icon" class="icon-color">
+                              <div class="contact-icon" aria-hidden="true">
+                                  <img src="/static/contact/letterboxd-logo.svg" alt="" class="icon-mono">
+                                  <img src="/static/contact/letterboxd-logo-color.svg" alt="" class="icon-color">
                               </div>
                               <span class="contact-name">Letterboxd</span>
-                          </a>                            
+                          </a>
                             <a href="https://www.goodreads.com/user/show/193566862-dani" target="_blank" rel="noopener" class="contact-item">
-                                <div class="contact-icon">
-                                    <img src="/static/contact/goodreads-logo.svg" alt="Goodreads icon" class="icon-mono">
-                                    <img src="/static/contact/goodreads-logo-color.webp" alt="Goodreads icon" class="icon-color">
+                                <div class="contact-icon" aria-hidden="true">
+                                    <img src="/static/contact/goodreads-logo.svg" alt="" class="icon-mono">
+                                    <img src="/static/contact/goodreads-logo-color.webp" alt="" class="icon-color">
                                 </div>
                                 <span class="contact-name">Goodreads</span>
                             </a>
@@ -116,8 +108,15 @@
                 </div>
             </section>
         </main>
-    </div>
 
-    <img src="/static/dino-skating.gif" alt="Animated cartoon dinosaur riding a skateboard across the bottom of the page" class="dino-on-line" loading="lazy">
+        <footer class="site-footer">
+    <div class="dino-track" aria-hidden="true">
+        <img class="dino-skater" src="/static/optimized/dino-skating-still.07600bb148ab.webp" data-motion-src="/static/optimized/dino-skating.38d16ecdc660.webp" width="100" height="100" alt="" loading="lazy" decoding="async">
+    </div>
+    <p class="footer-credits"><a href="https://github.com/danielbilyk/bilyk.me" target="_blank" rel="noopener noreferrer">(Vibe)coded</a> with 🖤 in Berlin <span aria-hidden="true">·</span> Design and illustrations by <a href="https://malinko.design/competence" target="_blank" rel="noopener noreferrer">Denis Malinko</a> <span aria-hidden="true">·</span> 🇺🇦 <a href="https://u24.gov.ua/" target="_blank" rel="noopener noreferrer">Support Ukraine</a></p>
+    <button class="motion-toggle" type="button" hidden aria-pressed="false">Pause motion</button>
+</footer>
+
+    </div>
 </body>
 </html>

@@ -1,111 +1,169 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-motion="paused">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Projects - Daniel Bilyk</title>
-    <meta name="description" content="Some of the things I'm affiliated with.">
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Projects — Daniel Bilyk</title>
+    <meta name="description" content="I like doing things. Here is a collection of some of the things I&#x27;ve done.">
+    <link rel="canonical" href="https://bilyk.me/projects">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://bilyk.me/projects">
-    <meta property="og:title" content="Projects - Daniel Bilyk">
-    <meta property="og:description" content="Some of the things I'm affiliated with.">
-    <meta property="og:image" content="https://bilyk.me/static/dino-userpic.png">
-    
-    <meta property="twitter:card" content="summary">
-    <meta property="twitter:url" content="https://bilyk.me/projects">
-    <meta property="twitter:title" content="Projects - Daniel Bilyk">
-    <meta property="twitter:description" content="Some of the things I'm affiliated with.">
-    <meta property="twitter:image" content="https://bilyk.me/static/dino-userpic.png">
-    
-    <link rel="stylesheet" href="/style.css">
-    <link rel="icon" href="/static/favicon/dino-favicon.ico" type="image/x-icon">
-    <link rel="icon" href="/static/favicon/dino-favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/static/favicon/dino-apple-touch-icon.png">
-    
-    <script src="/footer.js" defer></script>
-    <script src="/script.js" defer></script>
-    <script src="/projects.js" defer></script>
+    <meta property="og:title" content="Projects — Daniel Bilyk">
+    <meta property="og:description" content="I like doing things. Here is a collection of some of the things I&#x27;ve done.">
+    <meta property="og:image" content="https://bilyk.me/static/optimized/dino-avatar-180.f0ceabec4fa2.webp">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Projects — Daniel Bilyk">
+    <meta name="twitter:description" content="I like doing things. Here is a collection of some of the things I&#x27;ve done.">
+    <meta name="twitter:image" content="https://bilyk.me/static/optimized/dino-avatar-180.f0ceabec4fa2.webp">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" href="/static/site/dino-favicon-96x96.bf08de663a2b.png" type="image/png" sizes="96x96">
+    <link rel="apple-touch-icon" href="/static/site/dino-apple-touch-icon.ef8db19a4282.png">
+    <link rel="stylesheet" href="/static/site/style.71a8536aa411.css">
+    <script src="/static/site/script.79a3b848a17f.js" type="module"></script>
+    <script src="/static/site/projects.95a578613982.js" type="module"></script>
 </head>
-<body class="projects-page">
+<body class="projects-page" data-quotes-src="/static/site/quotes.7b65f3ba7500.json">
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <div class="container">
-        <header class="fade-in">
-            <nav>
-                <div class="nav-links pill-container">
-                    <a href="/" class="nav-link">Home</a>
-                    <a href="/projects" class="nav-link active">Projects</a>
-                    <a href="/work" class="nav-link">Work</a>
-                    <a href="/say-hi" class="nav-link">Connect</a>
-                    <div class="nav-indicator"></div>
-                </div>
-            </nav>
+        <header class="site-header">
+            <nav aria-label="Main navigation" class="pill-container"><a class="nav-link" href="/">Home</a>
+<a class="nav-link" href="/projects" aria-current="page">Projects</a>
+<a class="nav-link" href="/work">Work</a>
+<a class="nav-link" href="/say-hi">Connect</a></nav>
         </header>
-
-        <main class="fade-in">
-            <section class="hero">
-                <div class="hero-header">
-                    <img src="/static/command.png" alt="An icon of Apple's Command key aka ⌘ aka Looped square on the light-blue background" class="dino-userpic">
-                    <h1>Projects</h1>
-                </div>
-                <p class="subtitle">
-                    I like doing things. Here is a collection of some of the things I've done.
-                </p>
-            </section>
-
-            <div class="projects-layout" role="main" aria-label="Projects showcase">
-                <aside class="projects-sidebar" aria-label="Project list">
-                    <div class="projects-list" role="list">
-                    </div>
-                </aside>
-
-                <!-- Project Details -->
-                <div class="project-detail" aria-label="Project details">
-                    
-                    <div class="project-content" id="project-content" style="display: none;" role="region" aria-live="polite">
-                        <div class="project-image">
-                            <img id="project-img" src="" alt="Project showcase image" loading="lazy" />
-                        </div>
-                        <div class="project-info">
-                            <h2 id="project-title"></h2>
-                            <div id="project-description" role="article"></div>
-                            <div class="project-actions">
-                                <a id="project-link" href="#" target="_blank" rel="noopener noreferrer" class="hover-link" style="display: none;">
-                                    <span>View Project</span>
-                                    <span class="sr-only">(opens in new tab)</span>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </main>
-        <img src="/static/dino-neck.gif" alt="Animated cartoon dinosaur peeking curiously from the right side of the page" class="dino-neck" />
-    </div>
-    
-    <img src="/static/dino-skating.gif" alt="Animated cartoon dinosaur riding a skateboard across the bottom of the page" class="dino-on-line">
-
-    <!-- Mobile project overlay -->
-    <div class="project-overlay" id="project-overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-project-title">
-        <div class="project-overlay-header">
-            <button class="back-button" id="back-button" aria-label="Close project details" type="button">
-                <span aria-hidden="true">←</span>
-            </button>
-            <h2 id="overlay-project-title"></h2>
-            <div id="overlay-project-subtitle" class="project-subtitle"></div>
+        <main id="main-content">
+    <section class="hero">
+        <div class="hero-header">
+            <span class="dino-quote-anchor">
+<button class="dino-button" type="button" aria-label="A little wisdom from a dinosaur" aria-expanded="false" aria-controls="dino-quote" data-quote-button>
+<img class="dino-userpic" src="/static/optimized/command-120.86d5e901aec6.webp" srcset="/static/optimized/command-120.86d5e901aec6.webp 2x, /static/optimized/command-180.a0921dda0b88.webp 3x" width="60" height="60" alt="The Command key"></button>
+<span class="dino-tooltip" id="dino-quote" role="status" hidden><span class="quote-text"></span><a class="quote-source" target="_blank" rel="noopener noreferrer"></a></span></span>
+            <h1>Projects</h1>
         </div>
-        <div class="project-image">
-            <img id="overlay-project-img" src="" alt="Project showcase image" loading="lazy" />
-        </div>
-        <div class="project-info">
-            <div id="overlay-project-description" role="article"></div>
-            <div class="project-actions">
-                <a id="overlay-project-link" href="#" target="_blank" rel="noopener noreferrer" class="mobile-project-link" style="display: none;">
-                    <span>View Project</span>
-                    <span class="sr-only">(opens in new tab)</span>
-                </a>
+        <p class="subtitle">I like doing things. Here is a collection of some of the things I've done.</p>
+    </section>
+    <div class="projects-layout" data-projects>
+        <nav class="projects-sidebar" aria-label="Projects">
+            <ul class="projects-list"><li><a class="project-item" href="/projects/transponster" data-project-link="transponster" aria-labelledby="name-transponster">
+<span class="project-list-heading"><span class="project-title" id="name-transponster">Transponster</span><span class="project-year">2025</span></span>
+<span class="project-summary">Speech-to-text as easy as it can get in Slack.</span></a></li>
+<li><a class="project-item" href="/projects/30-before-30" data-project-link="30-before-30" aria-labelledby="name-30-before-30">
+<span class="project-list-heading"><span class="project-title" id="name-30-before-30">30 Before 30</span><span class="project-year">2025</span></span>
+<span class="project-summary">A year-long present for friends&#x27; 29th Birthday.</span></a></li>
+<li><a class="project-item" href="/projects/hot-pie" data-project-link="hot-pie" aria-labelledby="name-hot-pie">
+<span class="project-list-heading"><span class="project-title" id="name-hot-pie">Hot Pie Miami</span><span class="project-year">2025</span></span>
+<span class="project-summary">An open-world <i>GTA: Vice City</i> helicopter mission with extra steps.</span></a></li>
+<li><a class="project-item" href="/projects/princess-27" data-project-link="princess-27" aria-labelledby="name-princess-27">
+<span class="project-list-heading"><span class="project-title" id="name-princess-27">In Brussels</span><span class="project-year">2025</span></span>
+<span class="project-summary">How the Princess went to Belgium.</span></a></li>
+<li><a class="project-item" href="/projects/editorial" data-project-link="editorial" aria-labelledby="name-editorial">
+<span class="project-list-heading"><span class="project-title" id="name-editorial">Редакційний подкаст <span class="project-list-subtitle">(Editorial Podcast)</span></span><span class="project-year">2024</span></span>
+<span class="project-summary">A cozy little place in the editorial room.</span></a></li>
+<li><a class="project-item" href="/projects/paliturka" data-project-link="paliturka" aria-labelledby="name-paliturka">
+<span class="project-list-heading"><span class="project-title" id="name-paliturka">Палітурка <span class="project-list-subtitle">(Book Cover)</span></span><span class="project-year">2024</span></span>
+<span class="project-summary">What&#x27;s to like about books we disliked at school?</span></a></li>
+<li><a class="project-item" href="/projects/covering-ukraine" data-project-link="covering-ukraine" aria-labelledby="name-covering-ukraine">
+<span class="project-list-heading"><span class="project-title" id="name-covering-ukraine">Covering Ukraine</span><span class="project-year">2023</span></span>
+<span class="project-summary">Make war in Ukraine make more sense to European journalists.</span></a></li>
+<li><a class="project-item" href="/projects/princess-25" data-project-link="princess-25" aria-labelledby="name-princess-25">
+<span class="project-list-heading"><span class="project-title" id="name-princess-25">Nürnbait</span><span class="project-year">2023</span></span>
+<span class="project-summary">How to make your best friend follow you to Nürnberg.</span></a></li>
+<li><a class="project-item" href="/projects/tender" data-project-link="tender" aria-labelledby="name-tender">
+<span class="project-list-heading"><span class="project-title" id="name-tender">Ніжний інгліш <span class="project-list-subtitle">(Tender English)</span></span><span class="project-year">2023</span></span>
+<span class="project-summary">Let English speak to you.</span></a></li>
+<li><a class="project-item" href="/projects/pie-22" data-project-link="pie-22" aria-labelledby="name-pie-22">
+<span class="project-list-heading"><span class="project-title" id="name-pie-22">Pie&#x27;s 22nd</span><span class="project-year">2022</span></span>
+<span class="project-summary">How to have a 6-way Nerf-gun fight in the middle of Munich to kidnap a friend.</span></a></li>
+<li><a class="project-item" href="/projects/yevhen-24" data-project-link="yevhen-24" aria-labelledby="name-yevhen-24">
+<span class="project-list-heading"><span class="project-title" id="name-yevhen-24">Hello, Goodbye</span><span class="project-year">2021</span></span>
+<span class="project-summary">Eight people, seven sleepless nights, six side-side quests, five dozen Red Bulls, four side quests, three presents, two pots of Borscht, one Birthday boy.</span></a></li>
+<li><a class="project-item" href="/projects/yevhen-23" data-project-link="yevhen-23" aria-labelledby="name-yevhen-23">
+<span class="project-list-heading"><span class="project-title" id="name-yevhen-23">Yevhen&#x27;s 23rd</span><span class="project-year">2020</span></span>
+<span class="project-summary">How to give a friend a break from COVID for his birthday.</span></a></li></ul>
+        </nav>
+        <div class="project-detail" id="project-detail">
+            <div class="project-empty" >
+                <img class="dino-neck" src="/static/optimized/dino-neck-still.7e9c1e536310.webp" data-motion-src="/static/optimized/dino-neck.e58791d5dc81.webp" width="397" height="298" alt="A curious dinosaur keeping the projects company." decoding="async">
             </div>
+            <div id="selected-project"></div>
         </div>
     </div>
-    
+    <template data-project-template="transponster" data-title="Transponster" data-description="Speech-to-text as easy as it can get in Slack."><article class="project-content" data-project="transponster">
+<a class="project-back-fallback" href="/projects">← Projects</a>
+<div class="project-heading"><h2 id="selected-project-title">Transponster</h2><p class="project-year">2025</p></div>
+<div class="project-image"><img data-src="/static/optimized/project-transponster-800.c7b43adcb0c4.webp" data-srcset="/static/optimized/project-transponster-400.663e90070208.webp 400w, /static/optimized/project-transponster-800.c7b43adcb0c4.webp 800w" sizes="(max-width: 768px) calc(100vw - 48px), 480px" alt="Transponster project image" width="800" height="800" decoding="async"><span class="media-error" hidden>Image unavailable. The story is still here.</span></div>
+<div class="project-description"><b>The problem:</b> The editorial room cannot function without transcribing speech to text. Interview recordings, podcast recordings, YouTube/TikTok subtitles — you name it.<br><br>To optimise for the simplest way to do it, I built a Slack bot on the ElevenLabs API. Drop in any audio or video file and it shoots back a polished transcript — both as a text file and a share-ready Google Doc. Supports SRT files for YouTube transcriptions, too.</div><a class="project-external hover-link" href="https://github.com/danielbilyk/Transponster" target="_blank" rel="noopener noreferrer">View project <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></article></template>
+<template data-project-template="30-before-30" data-title="30 Before 30" data-description="A year-long present for friends&#x27; 29th Birthday."><article class="project-content" data-project="30-before-30">
+<a class="project-back-fallback" href="/projects">← Projects</a>
+<div class="project-heading"><h2 id="selected-project-title">30 Before 30</h2><p class="project-year">2025</p></div>
+<div class="project-image"><img data-src="/static/optimized/project-30-before-30-800.75d0487d8c67.webp" data-srcset="/static/optimized/project-30-before-30-400.5539e3bbc0ea.webp 400w, /static/optimized/project-30-before-30-800.75d0487d8c67.webp 800w" sizes="(max-width: 768px) calc(100vw - 48px), 480px" alt="30 Before 30 project image" width="800" height="800" decoding="async"><span class="media-error" hidden>Image unavailable. The story is still here.</span></div>
+<div class="project-description"><b>The mission:</b> Make friend do two things.<br><br>First, get him out of Moers so that he&#x27;s not alone on his Birthday. Second, make him have a little bit of fun for the whole year. Also, make a little website for him to track the progress.</div><a class="project-external hover-link" href="https://30before30.pognali.agency/" target="_blank" rel="noopener noreferrer">View project <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></article></template>
+<template data-project-template="hot-pie" data-title="Hot Pie Miami" data-description="An open-world GTA: Vice City helicopter mission with extra steps."><article class="project-content" data-project="hot-pie">
+<a class="project-back-fallback" href="/projects">← Projects</a>
+<div class="project-heading"><h2 id="selected-project-title">Hot Pie Miami</h2><p class="project-year">2025</p></div>
+<div class="project-image"><video class="project-video" loop muted playsinline disablepictureinpicture disableremoteplayback preload="none" poster="/static/optimized/hot-pie-still.d44413792ad9.webp" data-autoplay="true" data-src="/static/optimized/hot-pie.489f91c282f5.mp4" role="img" aria-label="Hot Pie Miami birthday quest" tabindex="-1" width="420" height="420"><source data-src="/static/optimized/hot-pie.489f91c282f5.mp4" type="video/mp4"></video><span class="media-error" hidden>Image unavailable. The story is still here.</span></div>
+<div class="project-description"><b>The mission:</b> Go airborne with a car. Touch the ground with the helicopter.<br><br>Inspired by <i>Hotline Miami</i> and <i>GTA: Vice City</i>, we made a bot to make a Birthday quest for our friend. The quest involved turning Bavarian Alps into a scene for a Nerf-gunshooting challenge, a high-speed driving course, and even a real-life version of the infamous <i>Vice City</i> helicopter mission.</div></article></template>
+<template data-project-template="princess-27" data-title="In Brussels" data-description="How the Princess went to Belgium."><article class="project-content" data-project="princess-27">
+<a class="project-back-fallback" href="/projects">← Projects</a>
+<div class="project-heading"><h2 id="selected-project-title">In Brussels</h2><p class="project-year">2025</p></div>
+<div class="project-image"><img data-src="/static/optimized/project-princess-27-800.fa9cb7730042.webp" data-srcset="/static/optimized/project-princess-27-400.9f5d98f6b943.webp 400w, /static/optimized/project-princess-27-800.fa9cb7730042.webp 800w" sizes="(max-width: 768px) calc(100vw - 48px), 480px" alt="In Brussels project image" width="800" height="800" decoding="async"><span class="media-error" hidden>Image unavailable. The story is still here.</span></div>
+<div class="project-description"><b>The challenge:</b> Get a friend to a surprise party in another country without him knowing.<br><br>We orchestrated a multi-city meetup, creating a fake website to convince him he was packing for Munich. After meeting the Princess at the train station in Munich, the final reveal was a train ticket not to Germany, but to Brussels for a weekend of Belgian beer.</div></article></template>
+<template data-project-template="editorial" data-title="Редакційний подкаст" data-description="A cozy little place in the editorial room."><article class="project-content" data-project="editorial">
+<a class="project-back-fallback" href="/projects">← Projects</a>
+<div class="project-heading"><h2 id="selected-project-title">Редакційний подкаст</h2><p class="project-subtitle">Editorial Podcast</p><p class="project-year">2024</p></div>
+<div class="project-image"><img data-src="/static/optimized/project-editorial-800.01fdf53cfff8.webp" data-srcset="/static/optimized/project-editorial-400.ba300f468409.webp 400w, /static/optimized/project-editorial-800.01fdf53cfff8.webp 800w" sizes="(max-width: 768px) calc(100vw - 48px), 480px" alt="Редакційний подкаст project image" width="800" height="800" decoding="async"><span class="media-error" hidden>Image unavailable. The story is still here.</span></div>
+<div class="project-description">Why does Christmas always win? What are adults afraid of? Where&#x27;s art in spending more than you earn?<br><br>For 25 episodes, we talked to each other — as well as the friends of the editorial room about matters unrelated to work.<br><br><i>Редакційний подкаст</i> is a podcast by <i>The Ukrainians Media</i>.</div><a class="project-external hover-link" href="https://editorial-podcast.castos.com/" target="_blank" rel="noopener noreferrer">View project <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></article></template>
+<template data-project-template="paliturka" data-title="Палітурка" data-description="What&#x27;s to like about books we disliked at school?"><article class="project-content" data-project="paliturka">
+<a class="project-back-fallback" href="/projects">← Projects</a>
+<div class="project-heading"><h2 id="selected-project-title">Палітурка</h2><p class="project-subtitle">Book Cover</p><p class="project-year">2024</p></div>
+<div class="project-image"><img data-src="/static/optimized/project-paliturka-800.34a2c2e3ece4.webp" data-srcset="/static/optimized/project-paliturka-400.e05e6610c187.webp 400w, /static/optimized/project-paliturka-800.34a2c2e3ece4.webp 800w" sizes="(max-width: 768px) calc(100vw - 48px), 480px" alt="Палітурка project image" width="800" height="800" decoding="async"><span class="media-error" hidden>Image unavailable. The story is still here.</span></div>
+<div class="project-description">Together with people who thoroughly read for a living, we revised 10 books from the school curriculum whose point we might not have gotten back then.<br><br><i>Палітурка</i> is a podcast by <i>The Ukrainians Media</i> and <a href="https://pen.org.ua/en" class="hover-link">PEN Ukraine</a>.</div><a class="project-external hover-link" href="https://paliturka.castos.com/" target="_blank" rel="noopener noreferrer">View project <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></article></template>
+<template data-project-template="covering-ukraine" data-title="Covering Ukraine" data-description="Make war in Ukraine make more sense to European journalists."><article class="project-content" data-project="covering-ukraine">
+<a class="project-back-fallback" href="/projects">← Projects</a>
+<div class="project-heading"><h2 id="selected-project-title">Covering Ukraine</h2><p class="project-year">2023</p></div>
+<div class="project-image"><img data-src="/static/optimized/project-covering-ukraine-800.ff26902f82e4.webp" data-srcset="/static/optimized/project-covering-ukraine-400.463cdb67bbf4.webp 400w, /static/optimized/project-covering-ukraine-800.ff26902f82e4.webp 800w" sizes="(max-width: 768px) calc(100vw - 48px), 480px" alt="Covering Ukraine project image" width="800" height="800" decoding="async"><span class="media-error" hidden>Image unavailable. The story is still here.</span></div>
+<div class="project-description">A series of narrative audio diaries from European journalists trying to make sense of the war in Ukraine.<br><br><i>Covering Ukraine</i> is a podcast produced by The Europe-Ukraine Desk, a project by <a href="https://www.n-ost.de/en/" class="hover-link">n-ost</a> and funded by the European Commission.</div><a class="project-external hover-link" href="https://shows.acast.com/6527db7bb774f700116a5c24" target="_blank" rel="noopener noreferrer">View project <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></article></template>
+<template data-project-template="princess-25" data-title="Nürnbait" data-description="How to make your best friend follow you to Nürnberg."><article class="project-content" data-project="princess-25">
+<a class="project-back-fallback" href="/projects">← Projects</a>
+<div class="project-heading"><h2 id="selected-project-title">Nürnbait</h2><p class="project-year">2023</p></div>
+<div class="project-image"><img data-src="/static/optimized/project-princess-25-800.e04a7f667e23.webp" data-srcset="/static/optimized/project-princess-25-400.653f41926d3a.webp 400w, /static/optimized/project-princess-25-800.e04a7f667e23.webp 800w" sizes="(max-width: 768px) calc(100vw - 48px), 480px" alt="Nürnbait project image" width="800" height="800" decoding="async"><span class="media-error" hidden>Image unavailable. The story is still here.</span></div>
+<div class="project-description"><b>The setup:</b> Convince Gauz that the whole birthday weekend is happening in Nürnberg.<br><br>Then, give him, his girlfriend, and his best friend two tickets to Tenerife for two weeks — and let him figure out the vacation situation.</div></article></template>
+<template data-project-template="tender" data-title="Ніжний інгліш" data-description="Let English speak to you."><article class="project-content" data-project="tender">
+<a class="project-back-fallback" href="/projects">← Projects</a>
+<div class="project-heading"><h2 id="selected-project-title">Ніжний інгліш</h2><p class="project-subtitle">Tender English</p><p class="project-year">2023</p></div>
+<div class="project-image"><img data-src="/static/optimized/project-tender-800.dc9ac66a53ea.webp" data-srcset="/static/optimized/project-tender-400.e5eff8dc6eba.webp 400w, /static/optimized/project-tender-800.dc9ac66a53ea.webp 800w" sizes="(max-width: 768px) calc(100vw - 48px), 480px" alt="Ніжний інгліш project image" width="800" height="800" decoding="async"><span class="media-error" hidden>Image unavailable. The story is still here.</span></div>
+<div class="project-description"><b>The challenge:</b> Learn English language.<br><br>Ten episode podcast series on how to build a healthy relationship with the English language. Probably the only podcast in the world that has an English-talking dog.<br><br><i>Ніжний інгліш</i> is a podcast by <i>The Ukrainians Media</i>.</div><a class="project-external hover-link" href="https://creators.spotify.com/pod/profile/tender-english/" target="_blank" rel="noopener noreferrer">View project <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></article></template>
+<template data-project-template="pie-22" data-title="Pie&#x27;s 22nd" data-description="How to have a 6-way Nerf-gun fight in the middle of Munich to kidnap a friend."><article class="project-content" data-project="pie-22">
+<a class="project-back-fallback" href="/projects">← Projects</a>
+<div class="project-heading"><h2 id="selected-project-title">Pie&#x27;s 22nd</h2><p class="project-year">2022</p></div>
+<div class="project-image"><img data-src="/static/optimized/project-pie-22-800.7a79d3af1b0c.webp" data-srcset="/static/optimized/project-pie-22-400.af416c79ec0e.webp 400w, /static/optimized/project-pie-22-800.7a79d3af1b0c.webp 800w" sizes="(max-width: 768px) calc(100vw - 48px), 480px" alt="Pie&#x27;s 22nd project image" width="800" height="800" decoding="async"><span class="media-error" hidden>Image unavailable. The story is still here.</span></div>
+<div class="project-description">A Telegram bot guided Pie through a chill Munich day; then a six-way Nerf ambush &quot;kidnapped&quot; him, hooded with a custom smooth-cotton violet bag with a straw slit, and driven to the airport for a surprise Barcelona vacation with his girlfriend.</div></article></template>
+<template data-project-template="yevhen-24" data-title="Hello, Goodbye" data-description="Eight people, seven sleepless nights, six side-side quests, five dozen Red Bulls, four side quests, three presents, two pots of Borscht, one Birthday boy."><article class="project-content" data-project="yevhen-24">
+<a class="project-back-fallback" href="/projects">← Projects</a>
+<div class="project-heading"><h2 id="selected-project-title">Hello, Goodbye</h2><p class="project-year">2021</p></div>
+<div class="project-image"><img data-src="/static/optimized/project-yevhen-24-800.46649c95f07d.webp" data-srcset="/static/optimized/project-yevhen-24-400.f3557b7ca8e6.webp 400w, /static/optimized/project-yevhen-24-800.46649c95f07d.webp 800w" sizes="(max-width: 768px) calc(100vw - 48px), 480px" alt="Hello, Goodbye project image" width="800" height="800" decoding="async"><span class="media-error" hidden>Image unavailable. The story is still here.</span></div>
+<div class="project-description"><b>The challenge:</b> Merge a birthday party with a farewell trip for a dear friend.<br><br>We spent a week crafting a Telegram city game: side quests, side-side quests, useful NPCs and game currency to buy a Birthday soup.<br><br>The finale: Rooftop finish, iPod he wanted for a long time. We didn&#x27;t know why he said, &quot;Goodbye&quot;, we said, &quot;Hello.&quot;</div></article></template>
+<template data-project-template="yevhen-23" data-title="Yevhen&#x27;s 23rd" data-description="How to give a friend a break from COVID for his birthday."><article class="project-content" data-project="yevhen-23">
+<a class="project-back-fallback" href="/projects">← Projects</a>
+<div class="project-heading"><h2 id="selected-project-title">Yevhen&#x27;s 23rd</h2><p class="project-year">2020</p></div>
+<div class="project-image"><img data-src="/static/optimized/project-yevhen-23-800.3e769c21806a.webp" data-srcset="/static/optimized/project-yevhen-23-400.83f1023d44dc.webp 400w, /static/optimized/project-yevhen-23-800.3e769c21806a.webp 800w" sizes="(max-width: 768px) calc(100vw - 48px), 480px" alt="Yevhen&#x27;s 23rd project image" width="800" height="800" decoding="async"><span class="media-error" hidden>Image unavailable. The story is still here.</span></div>
+<div class="project-description">One bot, two days, three friends.<br><br>Lockdowns killed our Sum 41 concert, but September travel within Europe was still possible. We built a Telegram bot to keep it secret: a quiz lured him out, then guided him to us beside a rented MINI for a road trip to Italy.</div></article></template>
+</main>
+<dialog id="project-dialog" aria-labelledby="selected-project-title">
+    <div class="project-dialog-header">
+        <button type="button" class="back-button" data-close-project autofocus><span aria-hidden="true">←</span> Projects</button>
+    </div>
+    <div id="dialog-project"></div>
+</dialog>
+
+        <footer class="site-footer">
+    <div class="dino-track" aria-hidden="true">
+        <img class="dino-skater" src="/static/optimized/dino-skating-still.07600bb148ab.webp" data-motion-src="/static/optimized/dino-skating.38d16ecdc660.webp" width="100" height="100" alt="" loading="lazy" decoding="async">
+    </div>
+    <p class="footer-credits"><a href="https://github.com/danielbilyk/bilyk.me" target="_blank" rel="noopener noreferrer">(Vibe)coded</a> with 🖤 in Berlin <span aria-hidden="true">·</span> Design and illustrations by <a href="https://malinko.design/competence" target="_blank" rel="noopener noreferrer">Denis Malinko</a> <span aria-hidden="true">·</span> 🇺🇦 <a href="https://u24.gov.ua/" target="_blank" rel="noopener noreferrer">Support Ukraine</a></p>
+    <button class="motion-toggle" type="button" hidden aria-pressed="false">Pause motion</button>
+</footer>
+
+    </div>
 </body>
 </html>

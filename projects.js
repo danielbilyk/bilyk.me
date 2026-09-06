@@ -1,822 +1,142 @@
-const CONFIG = {
-    MOBILE_BREAKPOINT: 768,
-    RESIZE_DEBOUNCE: 150,
-    TRANSITION_DELAY: 500,
-    HOVER_DELAY: 50
-};
-
-let PROJECTS_DATA = [];
-
-async function loadProjectsData() {
-    try {
-        const response = await fetch('/projects.json');
-        if (!response.ok) {
-            throw new Error(`Failed to load projects data: ${response.status}`);
-        }
-        const data = await response.json();
-        // Normalize shape to keep rendering logic consistent
-        const normalized = Array.isArray(data)
-            ? data
-                .filter(p => p && typeof p === 'object' && p.id && p.title)
-                .map(p => ({
-                    id: String(p.id),
-                    title: String(p.title),
-                    subtitle: p.subtitle ? String(p.subtitle) : undefined,
-                    year: p.year ? String(p.year) : '',
-                    summary: p.summary ? String(p.summary) : '',
-                    description: p.description ? String(p.description) : '',
-                    image: p.image ? String(p.image) : '',
-                    link: p.link || null
-                }))
-            : [];
-
-        PROJECTS_DATA = normalized;
-        return normalized;
-    } catch (error) {
-        console.error('Error loading projects data:', error);
-        PROJECTS_DATA = [];
-        throw error;
+// The server renders every route. JavaScript adds selection and a mobile dialog.
+const root = document.querySelector('[data-projects]');
+const dialog = document.querySelector('#project-dialog');
+if (root && dialog && typeof dialog.showModal === 'function') {
+    const mobile = matchMedia('(max-width: 768px)');
+    const desktop = document.querySelector('#selected-project');
+    const mobileContent = document.querySelector('#dialog-project');
+    const empty = document.querySelector('.project-empty');
+    const links = [...document.querySelectorAll('[data-project-link]')];
+    const templates = new Map([...document.querySelectorAll('[data-project-template]')].map(template => [template.dataset.projectTemplate, template]));
+    let currentId = null;
+    let article = null;
+    let lastTrigger = null;
+    let layoutIsMobile = null;
+    document.body.classList.add('projects-enhanced');
+    // A tall article scrolls naturally before sticking at its lower edge.
+    function positionArticle() {
+        if (!mobile.matches) desktop.style.top = `${Math.min(32, innerHeight - desktop.offsetHeight - 32)}px`;
     }
-}
+    const articleSize = new ResizeObserver(positionArticle);
+    articleSize.observe(desktop);
+    window.addEventListener('resize', positionArticle, { passive: true });
 
-class ProjectManager {
-    constructor() {
-        this.state = {
-            projects: [...PROJECTS_DATA],
-            currentProject: null,
-            isMobile: false,
-            isInitialized: false,
-            imageCache: new Map(),
-            preloadedImages: new Set()
-        };
-        
-        this.elements = {};
-        this.eventListeners = [];
-        this.timers = {};
-        
-        this.init();
+    function routeId() {
+        const match = location.pathname.match(/^\/projects\/([a-z0-9-]+)\/?$/);
+        return match && templates.has(match[1]) ? match[1] : null;
     }
 
-    /**
-     * Initialize project manager
-     */
-    init() {
-        try {
-            this.cacheElements();
-            this.updateViewportState();
-            this.setupEventListeners();
-            this.renderProjects();
-            this.preloadImages();
-            this.state.isInitialized = true;
-        } catch (error) {
-            console.error('Failed to initialize ProjectsManager:', error);
-            this.showErrorState();
+    function setMetadata(id) {
+        const template = templates.get(id);
+        const title = template ? `${template.dataset.title} — Daniel Bilyk` : 'Projects — Daniel Bilyk';
+        const description = template?.dataset.description || "I like doing things. Here is a collection of some of the things I've done.";
+        document.title = title;
+        document.querySelector('meta[name="description"]').content = description;
+        const url = `https://bilyk.me/projects${id ? '/' + id : ''}`;
+        document.querySelector('link[rel="canonical"]').href = url;
+        for (const [property, content] of [['og:title', title], ['og:description', description], ['og:url', url]]) {
+            document.querySelector(`meta[property="${property}"]`).content = content;
         }
     }
 
-    
-
-    /**
-     * Preload all project images for smooth transitions
-     */
-    preloadImages() {
-        this.state.projects.forEach((project, index) => {
-            if (project.image && !this.state.preloadedImages.has(project.image)) {
-                // Stagger image loading to avoid overwhelming the browser
-                setTimeout(() => {
-                    const img = new Image();
-                    img.onload = () => {
-                        this.state.imageCache.set(project.image, img);
-                        this.state.preloadedImages.add(project.image);
-                    };
-                    img.onerror = () => {
-                        console.warn(`Failed to preload image: ${project.image}`);
-                    };
-                    img.src = project.image;
-                }, index * 100); // 100ms between each image load
-            }
-        });
+    function closeDialog() {
+        if (dialog.open) dialog.close();
+        document.body.classList.remove('project-dialog-open');
     }
 
-    /**
-     * Cache DOM elements with error handling
-     */
-    cacheElements() {
-        const elementSelectors = {
-            projectsList: '.projects-list',
-            projectContent: '#project-content',
-            projectImg: '#project-img',
-            projectTitle: '#project-title',
-            projectDescription: '#project-description',
-            projectLink: '#project-link',
-            dinoNeck: '.dino-neck',
-            projectsLayout: '.projects-layout',
-            
-            // Mobile overlay elements
-            projectOverlay: '#project-overlay',
-            overlayImg: '#overlay-project-img',
-            overlayTitle: '#overlay-project-title',
-            overlayDescription: '#overlay-project-description',
-            overlayLink: '#overlay-project-link',
-            backButton: '#back-button'
-        };
-
-        for (const [key, selector] of Object.entries(elementSelectors)) {
-            const element = document.querySelector(selector);
-            if (!element) {
-                console.warn(`Element not found: ${selector}`);
-            }
-            this.elements[key] = element;
-        }
-
-        // Validate required elements
-        if (!this.elements.projectsList) {
-            throw new Error('Required element .projects-list not found');
-        }
-    }
-
-    /**
-     * Update viewport state with debouncing
-     */
-    updateViewportState() {
-        const newIsMobile = window.innerWidth <= CONFIG.MOBILE_BREAKPOINT;
-        
-        if (this.state.isMobile !== newIsMobile) {
-            this.state.isMobile = newIsMobile;
-            
-            // Re-render if already initialized to adapt to new viewport
-            if (this.state.isInitialized) {
-                this.renderProjects();
-            }
-        }
-
-        this.updateDinoStickyTop();
-    }
-
-    /**
-     * Setup all event listeners with proper cleanup tracking
-     */
-    setupEventListeners() {
-        // Debounced resize handler
-        const debouncedResize = this.debounce(() => {
-            this.updateViewportState();
-        }, CONFIG.RESIZE_DEBOUNCE);
-
-        this.addEventListenerWithCleanup(window, 'resize', debouncedResize);
-
-        // Scroll handler to update dino position
-        const debouncedScroll = this.debounce(() => {
-            this.updateDinoStickyTop();
-        }, 50);
-        this.addEventListenerWithCleanup(window, 'scroll', debouncedScroll);
-
-        // Mobile back button
-        if (this.elements.backButton) {
-            this.addEventListenerWithCleanup(
-                this.elements.backButton,
-                'click',
-                () => this.hideProject()
-            );
-        }
-
-        // Desktop layout hover behavior
-        if (this.elements.projectsLayout) {
-            this.addEventListenerWithCleanup(
-                this.elements.projectsLayout,
-                'mouseleave',
-                () => {
-                    if (!this.state.isMobile && this.state.currentProject) {
-                        this.hideProject();
-                    }
-                }
-            );
-        }
-
-        // Keyboard accessibility
-        this.addEventListenerWithCleanup(document, 'keydown', (event) => {
-            if (event.key === 'Escape' && this.state.currentProject) {
-                this.hideProject();
-            }
-        });
-    }
-
-    /**
-     * Add event listener with cleanup tracking
-     */
-    addEventListenerWithCleanup(element, event, handler) {
-        if (!element) return;
-        
-        element.addEventListener(event, handler);
-        this.eventListeners.push({ element, event, handler });
-    }
-
-    /**
-     * Remove all event listeners
-     */
-    cleanup() {
-        this.eventListeners.forEach(({ element, event, handler }) => {
-            element.removeEventListener(event, handler);
-        });
-        this.eventListeners = [];
-
-        Object.values(this.timers).forEach(clearTimeout);
-        this.timers = {};
-    }
-
-    /**
-     * Render all projects in the list
-     */
-    renderProjects() {
-        if (!this.elements.projectsList) {
-            console.error('Cannot render projects: projectsList element not found');
+    function present() {
+        if (!currentId || !article) {
+            closeDialog();
+            desktop.replaceChildren();
+            mobileContent.replaceChildren();
+            empty.hidden = false;
+            document.body.classList.remove('has-project');
+            layoutIsMobile = mobile.matches;
             return;
         }
-
-        try {
-            this.elements.projectsList.innerHTML = '';
-            
-            // Render each project
-            this.state.projects.forEach(project => {
-                const projectElement = this.createProjectElement(project);
-                if (projectElement) {
-                    this.elements.projectsList.appendChild(projectElement);
-                }
-            });
-
-        } catch (error) {
-            console.error('Error rendering projects:', error);
-            this.showErrorState();
-        }
-    }
-
-    /**
-     * Create a single project element with proper event handling
-     */
-    createProjectElement(project) {
-        if (!project || !project.id) {
-            console.warn('Invalid project data:', project);
-            return null;
-        }
-
-        try {
-            const projectEl = document.createElement('div');
-            projectEl.className = 'project-item';
-            projectEl.dataset.projectId = project.id;
-            
-            // Add ARIA attributes for accessibility
-            projectEl.setAttribute('role', 'button');
-            projectEl.setAttribute('tabindex', '0');
-            projectEl.setAttribute('aria-label', `View ${project.title} project details`);
-            
-            // Sanitize content to prevent XSS
-            const titleWithSubtitle = project.subtitle 
-                ? `${this.escapeHtml(project.title)} (${this.escapeHtml(project.subtitle)})`
-                : this.escapeHtml(project.title);
-            
-            projectEl.innerHTML = `
-                <div class="project-title">${titleWithSubtitle}</div>
-                <div class="project-year">${this.escapeHtml(project.year)}</div>
-                <div class="project-summary">${this.sanitizeHtml(project.summary)}</div>
-            `;
-            
-            // Setup interaction handlers based on device type
-            this.setupProjectInteraction(projectEl, project);
-            
-            return projectEl;
-        } catch (error) {
-            console.error('Error creating project element:', error);
-            return null;
-        }
-    }
-
-    /**
-     * Setup interaction handlers for a project element
-     */
-    setupProjectInteraction(projectEl, project) {
-        if (this.state.isMobile) {
-            // Mobile: tap to show overlay
-            const clickHandler = (event) => {
-                event.preventDefault();
-                this.showProject(project);
-            };
-            
-            projectEl.addEventListener('click', clickHandler);
-            projectEl.addEventListener('keydown', (event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    clickHandler(event);
-                }
-            });
+        empty.hidden = true;
+        document.body.classList.add('has-project');
+        if (mobile.matches) {
+            if (article.parentElement !== mobileContent) mobileContent.replaceChildren(article);
+            document.body.classList.add('project-dialog-open');
+            if (!dialog.open) { dialog.showModal(); dialog.scrollTop = 0; }
         } else {
-            // Desktop: hover to show details with debouncing
-            let hoverTimer = null;
-            
-            const mouseEnterHandler = () => {
-                // Clear any existing timer
-                if (hoverTimer) {
-                    clearTimeout(hoverTimer);
-                }
-                
-                // Add small delay to prevent rapid switching
-                hoverTimer = setTimeout(() => {
-                    if (this.state.currentProject !== project.id) {
-                        this.showProject(project);
-                    }
-                }, CONFIG.HOVER_DELAY);
-            };
-
-            const mouseLeaveHandler = () => {
-                // Clear timer on mouse leave to prevent delayed activation
-                if (hoverTimer) {
-                    clearTimeout(hoverTimer);
-                    hoverTimer = null;
-                }
-            };
-
-            projectEl.addEventListener('mouseenter', mouseEnterHandler);
-            projectEl.addEventListener('mouseleave', mouseLeaveHandler);
+            const hadDialog = dialog.open;
+            closeDialog();
+            if (article.parentElement !== desktop) desktop.replaceChildren(article);
+            if (hadDialog) links.find(link => link.dataset.projectLink === currentId)?.focus({ preventScroll: true });
         }
+        layoutIsMobile = mobile.matches;
+        document.dispatchEvent(new Event('site:content'));
     }
 
-    /**
-     * Show project details (mobile or desktop)
-     */
-    showProject(project) {
-        if (!project) {
-            console.warn('Cannot show project: invalid project data');
-            return;
+    function renderRoute() {
+        const nextId = routeId();
+        const previousId = currentId;
+        if (nextId !== currentId || !article) {
+            // Dispose the previous media before replacing it: no stale callbacks or preload races.
+            article?.querySelectorAll('video').forEach(video => { video.pause(); video.removeAttribute('src'); video.load(); });
+            article?.remove();
+            currentId = nextId;
+            article = nextId ? templates.get(nextId).content.firstElementChild.cloneNode(true) : null;
         }
-
-        try {
-            this.state.currentProject = project.id;
-            
-            if (this.state.isMobile) {
-                this.showMobileProject(project);
-            } else {
-                this.showDesktopProject(project);
-            }
-        } catch (error) {
-        }
-    }
-
-    /**
-     * Show project details on desktop
-     */
-    showDesktopProject(project) {
-        const { projectContent, projectImg, projectTitle, projectDescription, projectLink } = this.elements;
-        
-        if (!projectContent) {
-            return;
-        }
-
-        // Update active state on project items
-        this.updateActiveProjectItem(project.id);
-        
-        // Add class to body to trigger dino hiding
-        document.body.classList.add('project-viewing');
-
-        const performUpdate = () => {
-            // Clear any hide timer that might be running
-            if (this.timers.hideProject) {
-                clearTimeout(this.timers.hideProject);
-                delete this.timers.hideProject;
-            }
-
-            // Load image first, then sync text and reveal together
-            if (projectImg) {
-                this.loadImageSmoothly(projectImg, project.image, `${project.title} project image`, () => {
-                    // Ignore if user already hovered away
-                    if (this.state.currentProject !== project.id) return;
-
-                    if (projectTitle) {
-                        projectTitle.textContent = project.title;
-                    }
-
-                    if (projectDescription) {
-                        projectDescription.innerHTML = this.sanitizeHtml(project.description);
-                    }
-
-                    // Handle project link
-                    if (projectLink) {
-                        if (project.link) {
-                            projectLink.href = project.link;
-                            projectLink.style.display = 'inline-flex';
-                            projectLink.setAttribute('aria-label', `Visit ${project.title} project`);
-                        } else {
-                            projectLink.style.display = 'none';
-                        }
-                    }
-
-            // Show content without reflow jumps
-            projectContent.style.display = 'flex';
-            projectContent.classList.remove('hidden');
-            requestAnimationFrame(() => {
-                projectContent.classList.add('active');
-            });
-                });
-            }
-        };
-
-        // If a project is already visible, transition smoothly
-        if (projectContent.classList.contains('active')) {
-            projectContent.classList.remove('active');
-            setTimeout(performUpdate, 150);
-        } else {
-            performUpdate();
-        }
-    }
-
-    /**
-     * Show project details on mobile (overlay)
-     */
-    showMobileProject(project) {
-        const { projectOverlay, overlayImg, overlayTitle, overlayDescription, overlayLink } = this.elements;
-        
-        if (!projectOverlay) {
-            return;
-        }
-
-        try {
-            // Update active state on project items
-            this.updateActiveProjectItem(project.id);
-
-            // Save scroll position before locking body
-            this._savedScrollY = window.scrollY;
-            document.body.style.top = `-${this._savedScrollY}px`;
-
-            // Show overlay immediately
-            projectOverlay.classList.add('active');
-            document.body.classList.add('overlay-active');
-
-            // Update overlay content after image is ready
-            if (overlayImg) {
-                this.loadImageSmoothly(overlayImg, project.image, `${project.title} project image`, () => {
-                    if (overlayTitle) {
-                        overlayTitle.textContent = project.title;
-                    }
-                    
-                    // Handle subtitle
-                    const overlaySubtitle = document.getElementById('overlay-project-subtitle');
-                    if (overlaySubtitle) {
-                        if (project.subtitle) {
-                            overlaySubtitle.textContent = project.subtitle;
-                            overlaySubtitle.style.display = 'block';
-                        } else {
-                            overlaySubtitle.style.display = 'none';
-                        }
-                    }
-
-                    if (overlayDescription) {
-                        overlayDescription.innerHTML = this.sanitizeHtml(project.description);
-                    }
-
-                    if (overlayLink) {
-                        if (project.link) {
-                            overlayLink.href = project.link;
-                            overlayLink.style.display = 'inline-flex';
-                            overlayLink.setAttribute('aria-label', `Visit ${project.title} project`);
-                        } else {
-                            overlayLink.style.display = 'none';
-                        }
-                    }
-                });
-            }
-            
-            // Focus management for accessibility
-            if (this.elements.backButton) {
-                this.elements.backButton.focus();
-            }
-
-            // Trap focus inside overlay
-            this._focusTrapHandler = (e) => {
-                if (e.key !== 'Tab') return;
-                const focusable = projectOverlay.querySelectorAll(
-                    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-                );
-                if (focusable.length === 0) return;
-                const first = focusable[0];
-                const last = focusable[focusable.length - 1];
-                if (e.shiftKey && document.activeElement === first) {
-                    e.preventDefault();
-                    last.focus();
-                } else if (!e.shiftKey && document.activeElement === last) {
-                    e.preventDefault();
-                    first.focus();
-                }
-            };
-            document.addEventListener('keydown', this._focusTrapHandler);
-
-        } catch (error) {
-        }
-    }
-
-    /**
-     * Update active state on project items
-     */
-    updateActiveProjectItem(projectId) {
-        // Remove active class from all project items
-        const allProjectItems = document.querySelectorAll('.project-item');
-        allProjectItems.forEach(item => {
-            item.classList.remove('active');
+        links.forEach(link => {
+            if (link.dataset.projectLink === nextId) link.setAttribute('aria-current', 'true');
+            else link.removeAttribute('aria-current');
         });
-
-        // Add active class to current project item if projectId is provided
-        if (projectId) {
-            const activeItem = document.querySelector(`[data-project-id="${projectId}"]`);
-            if (activeItem) {
-                activeItem.classList.add('active');
-            }
+        setMetadata(nextId);
+        present();
+        if (!nextId && previousId) {
+            const target = lastTrigger?.isConnected ? lastTrigger : links.find(link => link.dataset.projectLink === previousId);
+            target?.focus({ preventScroll: true });
         }
     }
 
-    /**
-     * Load image smoothly with fade transition and race-cancellation
-     */
-    loadImageSmoothly(imgElement, imageSrc, altText, onReady) {
-        if (!imgElement) return;
-
-        const fallbackSrc = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjBmMGYwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkltYWdlIE5vdCBGb3VuZDwvdGV4dD48L3N2Zz4=';
-        const targetSrc = imageSrc || fallbackSrc;
-
-        // Increment request id for race cancellation
-        const currentId = (parseInt(imgElement.dataset.requestId || '0', 10) + 1).toString();
-        imgElement.dataset.requestId = currentId;
-
-        const container = imgElement.closest('.project-image');
-        this.setLoadingState(container, true);
-
-        const finish = () => {
-            this.setLoadingState(container, false);
-            if (typeof onReady === 'function') {
-                onReady();
-            }
-        };
-
-        // Cached: swap quickly with crossfade
-        if (this.state.imageCache.has(targetSrc)) {
-            const cachedImg = this.state.imageCache.get(targetSrc);
-            imgElement.style.opacity = '0';
-            requestAnimationFrame(() => {
-                // Ensure still the latest request
-                if (imgElement.dataset.requestId !== currentId) return;
-                imgElement.src = cachedImg.src;
-                imgElement.alt = altText || 'Project showcase image';
-                // Next frame, fade in
-                requestAnimationFrame(() => {
-                    if (imgElement.dataset.requestId !== currentId) return;
-                    imgElement.style.opacity = '1';
-                    finish();
-                });
-            });
-            return;
+    function navigate(id, trigger) {
+        if (currentId === id) present();
+        else {
+            lastTrigger = trigger;
+            const depth = (history.state?.bilykProjects?.depth || 0) + 1;
+            history.pushState({ ...history.state, bilykProjects: { depth } }, '', `/projects/${id}`);
+            renderRoute();
         }
-
-        // Not cached: preload, then swap
-        const preloader = new Image();
-        preloader.onload = () => {
-            this.state.imageCache.set(targetSrc, preloader);
-            this.state.preloadedImages.add(targetSrc);
-            if (imgElement.dataset.requestId !== currentId) return; // stale
-            imgElement.style.opacity = '0';
-            setTimeout(() => {
-                if (imgElement.dataset.requestId !== currentId) return;
-                imgElement.src = targetSrc;
-                imgElement.alt = altText || 'Project showcase image';
-                requestAnimationFrame(() => {
-                    if (imgElement.dataset.requestId !== currentId) return;
-                    imgElement.style.opacity = '1';
-                    finish();
-                });
-            }, 60);
-        };
-        preloader.onerror = () => {
-            if (imgElement.dataset.requestId !== currentId) return;
-            imgElement.src = fallbackSrc;
-            imgElement.alt = 'Image not found';
-            finish();
-        };
-        preloader.src = targetSrc;
-    }
-
-    /**
-     * Toggle loading UI on image container
-     */
-    setLoadingState(container, isLoading) {
-        if (!container) return;
-        if (isLoading) {
-            container.classList.add('loading');
-            if (!container.querySelector('.spinner')) {
-                const spinner = document.createElement('div');
-                spinner.className = 'spinner';
-                container.appendChild(spinner);
-            }
-        } else {
-            container.classList.remove('loading');
-            const spinner = container.querySelector('.spinner');
-            if (spinner) spinner.remove();
+        // Choosing an item low in the list must reveal the new story's beginning.
+        if (!mobile.matches && article.querySelector('.project-heading').getBoundingClientRect().top < 24) {
+            window.scrollTo({ top: Math.max(0, scrollY + root.getBoundingClientRect().top - 32), behavior: 'instant' });
         }
     }
 
-    /**
-     * Hide project details
-     */
-    hideProject() {
-        try {
-            if (this.state.isMobile) {
-                this.hideMobileProject();
-            } else {
-                this.hideDesktopProject();
-            }
-            
-            // Clear active states
-            this.updateActiveProjectItem(null);
-            this.state.currentProject = null;
-            
-            // Remove class from body to show dino again
-            document.body.classList.remove('project-viewing');
-        } catch (error) {
+    function closeProject() {
+        const depth = history.state?.bilykProjects?.depth || 0;
+        if (depth > 0) history.go(-depth);
+        else {
+            history.replaceState({ ...history.state, bilykProjects: { depth: 0 } }, '', '/projects');
+            renderRoute();
         }
     }
 
-    /**
-     * Hide desktop project details
-     */
-    hideDesktopProject() {
-        const { projectContent } = this.elements;
-        
-        if (!projectContent) return;
-
-        try {
-            projectContent.classList.remove('active');
-            
-            // Clear any existing timer
-            if (this.timers.hideProject) {
-                clearTimeout(this.timers.hideProject);
-            }
-            
-            this.timers.hideProject = setTimeout(() => {
-                // Keep in flow, just visually hide to avoid scroll jumps
-                projectContent.classList.add('hidden');
-                projectContent.classList.remove('active');
-                                
-                delete this.timers.hideProject;
-            }, CONFIG.TRANSITION_DELAY);
-            
-        } catch (error) {
-        }
+    for (const link of links) {
+        link.addEventListener('click', event => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            navigate(link.dataset.projectLink, link);
+        });
+        link.addEventListener('keydown', event => {
+            if (event.key === ' ') { event.preventDefault(); navigate(link.dataset.projectLink, link); }
+        });
     }
-
-    /**
-     * Hide mobile project overlay
-     */
-    hideMobileProject() {
-        const { projectOverlay } = this.elements;
-        
-        if (!projectOverlay) return;
-
-        try {
-            projectOverlay.classList.remove('active');
-            document.body.classList.remove('overlay-active');
-            document.body.style.top = '';
-            window.scrollTo(0, this._savedScrollY || 0);
-
-            // Remove focus trap
-            if (this._focusTrapHandler) {
-                document.removeEventListener('keydown', this._focusTrapHandler);
-                this._focusTrapHandler = null;
-            }
-        } catch (error) {
-        }
-    }
-
-    /**
-     * Show error state when something goes wrong
-     */
-    showErrorState() {
-        if (!this.elements.projectsList) return;
-        
-        this.elements.projectsList.innerHTML = `
-            <div class="error-state" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
-                <p>Sorry, there was an error loading the projects.</p>
-                <button onclick="location.reload()" style="margin-top: 1rem; padding: 0.5rem 1rem; border: 1px solid var(--border); border-radius: 6px; background: none; cursor: pointer;">
-                    Try Again
-                </button>
-            </div>
-        `;
-    }
-
-    /**
-     * Utility: Debounce function calls
-     */
-    debounce(func, wait) {
-        let timeout;
-        return function executedFunction(...args) {
-            const later = () => {
-                clearTimeout(timeout);
-                func(...args);
-            };
-            clearTimeout(timeout);
-            timeout = setTimeout(later, wait);
-        };
-    }
-
-    /**
-     * Utility: Escape HTML to prevent XSS
-     */
-    escapeHtml(text) {
-        if (typeof text !== 'string') return '';
-        const escapeMap = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-        return text.replace(/[&<>"']/g, m => escapeMap[m]);
-    }
-
-    /**
-     * Utility: Sanitize HTML content (allows basic HTML but prevents scripts)
-     */
-    sanitizeHtml(html) {
-        if (typeof html !== 'string') return '';
-        
-        // Basic sanitization - remove script tags and on* attributes
-        return html
-            .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-            .replace(/\son\w+\s*=\s*["'][^"']*["']/gi, '')
-            .replace(/javascript:/gi, '');
-    }
-
-    /**
-     * Compute sticky top for dino: starts aligned to bottom of subtitle area,
-     * then centers vertically in viewport when scrolled past
-     */
-    updateDinoStickyTop() {
-        try {
-            if (this.state.isMobile) return;
-            const root = document.querySelector('.projects-page');
-            const hero = document.querySelector('.hero');
-            const subtitle = document.querySelector('.hero .subtitle');
-            const header = document.querySelector('header');
-
-            if (!root || !hero) return;
-
-            const headerRect = header?.getBoundingClientRect();
-            const subtitleRect = subtitle?.getBoundingClientRect();
-            const heroRect = hero.getBoundingClientRect();
-
-            // Base offset: align dino top to just under the subtitle bottom while hero is on screen
-            let desiredTop = 0;
-            if (heroRect.bottom > 0) {
-                const baseline = subtitleRect ? subtitleRect.bottom : heroRect.bottom - 8;
-                desiredTop = Math.max(Math.round(baseline), 0);
-            } else {
-                // When hero is scrolled past, center dino vertically in viewport
-                desiredTop = Math.round((window.innerHeight - 400) / 2); // 400px approx dino height
-            }
-
-            // Ensure it doesn't overlap nav; add tiny offset under header if visible
-            if (headerRect && headerRect.bottom > 0) {
-                desiredTop = Math.max(desiredTop, Math.round(headerRect.bottom + 8));
-            }
-
-            root.style.setProperty('--dino-sticky-top', `${desiredTop}px`);
-        } catch (e) {
-        }
-    }
-}
-
-// Initialize when DOM is ready
-let projectsManager = null;
-
-async function initializeProjects() {
-    try {
-        if (projectsManager) {
-            projectsManager.cleanup();
-        }
-        
-        await loadProjectsData();
-        projectsManager = new ProjectManager();
-        
-        window.projectsManager = projectsManager;
-        
-    } catch (error) {
-        showProjectsLoadingError();
-    }
-}
-
-function showProjectsLoadingError() {
-    const projectsList = document.querySelector('.projects-list');
-    if (projectsList) {
-        projectsList.innerHTML = `
-            <div class="error-state" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
-                <p>Sorry, there was an error loading the projects data.</p>
-                <button onclick="location.reload()" style="margin-top: 1rem; padding: 0.5rem 1rem; border: 1px solid var(--border); border-radius: 6px; background: none; cursor: pointer;">
-                    Try Again
-                </button>
-            </div>
-        `;
-    }
-}
-
-// Auto-initialize
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initializeProjects);
-} else {
-    initializeProjects();
+    dialog.querySelector('[data-close-project]').addEventListener('click', closeProject);
+    dialog.addEventListener('cancel', event => { event.preventDefault(); closeProject(); });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && currentId && !dialog.open) closeProject();
+    });
+    window.addEventListener('popstate', renderRoute);
+    mobile.addEventListener('change', () => {
+        if (layoutIsMobile !== mobile.matches) present();
+    });
+    // Reuse the server-rendered article on a direct URL, including its chosen image.
+    currentId = routeId();
+    article = desktop.querySelector('.project-content');
+    if (currentId && !article) article = templates.get(currentId).content.firstElementChild.cloneNode(true);
+    present();
 }
