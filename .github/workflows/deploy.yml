@@ -1,0 +1,35 @@
+# A push to main is a deploy. The key can only ask the server to publish a commit that is already on main.
+# Rollback: re-run an older run of this workflow.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test
+        run: python3 -m unittest discover -s tests
+
+      - name: Publish on the server
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/key"
+          echo '91.99.21.194 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL4XeP9IIl7tTZeSS5HDdygY+Wg60+oWmt93oXis+B6L' > "$RUNNER_TEMP/known_hosts"
+          ssh -i "$RUNNER_TEMP/key" -o IdentitiesOnly=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" root@91.99.21.194 "$GITHUB_SHA"
