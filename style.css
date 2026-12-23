@@ -142,6 +142,7 @@ a.contact-item:focus-visible .icon-color { opacity: 1; }
     #project-dialog[open] { opacity: 0; transform: translateY(12px); }
     #project-dialog[open]::backdrop { opacity: 0; }
 }
+#project-dialog:focus-visible { outline: none; }
 #project-dialog.instant, #project-dialog.instant::backdrop { transition: none; }
 .project-dialog-header { position: sticky; top: 0; z-index: 1; margin: 0 -1.5rem .5rem; padding: 1rem 1.5rem .75rem; background: var(--background); }
 .back-button { display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; padding: .5rem .8rem; border-radius: 8px; border: 0; background: var(--light-blue); font-size: .9375rem; transition: transform 110ms ease-out; }
