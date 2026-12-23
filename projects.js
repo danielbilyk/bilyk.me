@@ -69,6 +69,19 @@ if (root && dialog && typeof dialog.showModal === 'function') {
         }
     }
 
+    // Going back returns focus to the list for keyboards and screen readers. The ring is for
+    // keyboards only: Safari would draw it after a tap or a swipe as well.
+    let usingKeys = false;
+    document.addEventListener('keydown', () => { usingKeys = true; }, { capture: true });
+    document.addEventListener('pointerdown', () => { usingKeys = false; }, { capture: true });
+    function returnFocus(link) {
+        if (!link) return;
+        link.focus({ preventScroll: true });
+        if (usingKeys) return;
+        link.classList.add('quiet-focus');
+        link.addEventListener('blur', () => link.classList.remove('quiet-focus'), { once: true });
+    }
+
     function closeDialog() {
         if (dialog.open) dialog.close();
         document.body.classList.remove('project-dialog-open');
@@ -102,7 +115,7 @@ if (root && dialog && typeof dialog.showModal === 'function') {
             const hadDialog = dialog.open;
             closeDialog();
             if (article.parentElement !== desktop) desktop.replaceChildren(article);
-            if (hadDialog) links.find(link => link.dataset.projectLink === currentId)?.focus({ preventScroll: true });
+            if (hadDialog) returnFocus(links.find(link => link.dataset.projectLink === currentId));
         }
         document.dispatchEvent(new Event('site:content'));
     }
@@ -122,8 +135,7 @@ if (root && dialog && typeof dialog.showModal === 'function') {
         setMetadata(nextId);
         present(options);
         if (!nextId && previousId) {
-            const target = lastTrigger?.isConnected ? lastTrigger : links.find(link => link.dataset.projectLink === previousId);
-            target?.focus({ preventScroll: true });
+            returnFocus(lastTrigger?.isConnected ? lastTrigger : links.find(link => link.dataset.projectLink === previousId));
         }
     }
 
