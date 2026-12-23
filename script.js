@@ -90,6 +90,9 @@ document.addEventListener('site:content', () => { activateMedia(); updateMotion(
 activateMedia();
 updateMotion();
 
+// iOS only shows :active feedback on pages that listen for touches.
+document.addEventListener('touchstart', () => {}, { passive: true });
+
 // Quotes never become HTML. The local snapshot is fetched only on first use.
 const quoteButton = document.querySelector('[data-quote-button]');
 const bubble = document.querySelector('#dino-quote');

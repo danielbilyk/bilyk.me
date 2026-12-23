@@ -74,11 +74,14 @@ if (root && dialog && typeof dialog.showModal === 'function') {
         document.body.classList.remove('project-dialog-open');
     }
 
-    function present() {
+    // `instant` skips the dialog's transition: on arrival, on a layout change, and when
+    // the browser has already animated the swipe back.
+    function present({ instant = false } = {}) {
+        dialog.classList.toggle('instant', instant);
         if (!currentId || !article) {
+            // The closing dialog keeps its article while it fades out.
             closeDialog();
             desktop.replaceChildren();
-            mobileContent.replaceChildren();
             empty.hidden = false;
             document.body.classList.remove('has-project');
             return;
@@ -100,7 +103,7 @@ if (root && dialog && typeof dialog.showModal === 'function') {
         document.dispatchEvent(new Event('site:content'));
     }
 
-    function renderRoute() {
+    function renderRoute(options) {
         const nextId = routeId();
         const previousId = currentId;
         if (nextId !== currentId || !article) {
@@ -113,7 +116,7 @@ if (root && dialog && typeof dialog.showModal === 'function') {
             else link.removeAttribute('aria-current');
         });
         setMetadata(nextId);
-        present();
+        present(options);
         if (!nextId && previousId) {
             const target = lastTrigger?.isConnected ? lastTrigger : links.find(link => link.dataset.projectLink === previousId);
             target?.focus({ preventScroll: true });
@@ -184,11 +187,11 @@ if (root && dialog && typeof dialog.showModal === 'function') {
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape' && currentId && !dialog.open) closeProject();
     });
-    window.addEventListener('popstate', renderRoute);
-    mobile.addEventListener('change', present);
+    window.addEventListener('popstate', event => renderRoute({ instant: event.hasUAVisualTransition === true }));
+    mobile.addEventListener('change', () => present({ instant: true }));
     // Reuse the server-rendered article on a direct URL, including its chosen image.
     currentId = routeId();
     article = desktop.querySelector('.project-content');
     if (article) articles.set(currentId, article);
-    present();
+    present({ instant: true });
 }
