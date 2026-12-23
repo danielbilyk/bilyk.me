@@ -11,6 +11,11 @@
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
 }
+/* Pages crossfade. Equal durations keep whatever both pages share perfectly still. */
+@view-transition { navigation: auto; }
+::view-transition { pointer-events: none; }
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 120ms; }
+html { scrollbar-gutter: stable; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--background); color: var(--text-primary); }
 button, input { font: inherit; }
@@ -213,6 +218,7 @@ body.project-dialog-open { overflow: hidden; }
     .cv-page .connect-grid { gap: 1.5rem .75rem; }
 }
 @media (prefers-reduced-motion: reduce) {
+    @view-transition { navigation: none; }
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
     .dino-skater { left: calc(50% - 50px) !important; }
     .motion-toggle { display: none; }

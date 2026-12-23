@@ -204,6 +204,11 @@ def build_site():
     copy('static/CV-Bilyk-Daniel.pdf')
     copy('.htaccess')
     write('404.html', '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Page not found — Daniel Bilyk</title><link rel="stylesheet" href="' + common['STYLESHEET'] + '"><main class="container"><h1>Nothing here. Yet.</h1><p>Even the dinosaur couldn’t find this page.</p><p><a href="/">Back home</a></p></main></html>')
+    # Chromium renders the page behind a hovered link in advance. Project links are excluded:
+    # they open in place.
+    write('speculation-rules.json', json.dumps({'prerender': [{'eagerness': 'moderate', 'where': {'and': [
+        {'href_matches': '/*'}, {'not': {'href_matches': '/static/*'}}, {'not': {'href_matches': '/work/cv.pdf'}},
+        {'not': {'selector_matches': '[data-project-link], .project-back-fallback, [download]'}}]}}]}) + '\n')
     write('robots.txt', 'User-agent: *\nAllow: /\nSitemap: https://bilyk.me/sitemap.xml\n')
     paths = ['/', '/projects', '/work', '/say-hi', *['/projects/' + p['id'] for p in projects]]
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>https://bilyk.me{path}</loc></url>' for path in paths) + '</urlset>\n')

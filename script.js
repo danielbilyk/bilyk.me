@@ -101,10 +101,20 @@ for (const image of document.querySelectorAll('[data-motion-hover]')) {
 }
 reducedMotion.addEventListener('change', updateMotion);
 document.addEventListener('visibilitychange', updateAllMedia);
-document.addEventListener('prerenderingchange', syncSkater);
+// Time stands still while a page is prerendered or kept for Back: catch up with the first frame.
+document.addEventListener('prerenderingchange', () => requestAnimationFrame(() => requestAnimationFrame(syncSkater)));
+window.addEventListener('pageshow', event => { if (event.persisted) requestAnimationFrame(() => requestAnimationFrame(syncSkater)); });
 document.addEventListener('site:content', activateMedia);
 activateMedia();
 updateMotion();
+
+// The other sections are a few KB each. Having them in cache makes the menu instant in
+// browsers that cannot prerender.
+if (!navigator.connection?.saveData) {
+    window.addEventListener('load', () => {
+        for (const link of document.querySelectorAll('.nav-link:not([aria-current])')) fetch(link.href, { priority: 'low' }).catch(() => {});
+    }, { once: true });
+}
 
 // iOS only shows :active feedback on pages that listen for touches.
 document.addEventListener('touchstart', () => {}, { passive: true });

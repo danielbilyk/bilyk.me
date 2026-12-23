@@ -29,9 +29,22 @@ RewriteRule ^(.+?)/?$ $1.html [END]
     <FilesMatch "\.[a-f0-9]{12}\.(css|js|json|webp|mp4|png|svg)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>
-    <FilesMatch "\.(html|pdf|xml)$">
+    # Five minutes lets a page fetched ahead of the click open from cache. A reload still
+    # checks the server, and assets of earlier releases stay online for a page this old.
+    <FilesMatch "\.html$">
+        Header set Cache-Control "max-age=300"
+        Header set Speculation-Rules "\"/speculation-rules.json\""
+    </FilesMatch>
+    <Files "404.html">
+        Header set Cache-Control "no-cache"
+    </Files>
+    <FilesMatch "\.(pdf|xml)$">
         Header set Cache-Control "no-cache"
     </FilesMatch>
+    <Files "speculation-rules.json">
+        ForceType application/speculationrules+json
+        Header set Cache-Control "max-age=300"
+    </Files>
 </IfModule>
 <IfModule mod_mime.c>
     AddType image/webp .webp
