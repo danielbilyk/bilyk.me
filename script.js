@@ -109,7 +109,7 @@ updateMotion();
 // iOS only shows :active feedback on pages that listen for touches.
 document.addEventListener('touchstart', () => {}, { passive: true });
 
-// Quotes never become HTML. The local snapshot is fetched only on first use.
+// Quotes never become HTML. The local snapshot is fetched only when somebody reaches for the dino.
 const quoteButton = document.querySelector('[data-quote-button]');
 const bubble = document.querySelector('#dino-quote');
 let quoteRequest;
@@ -163,20 +163,23 @@ function closeQuote(restoreFocus = false) {
     if (restoreFocus) quoteButton.focus({ preventScroll: true });
 }
 
+function loadQuotes() {
+    quoteRequest ??= fetch(document.body.dataset.quotesSrc)
+        .then(response => { if (!response.ok) throw new Error('Quote snapshot unavailable'); return response.json(); })
+        .then(quotes => Array.isArray(quotes) ? quotes.filter(q => typeof q?.text === 'string' && typeof q?.source === 'string') : [])
+        .catch(() => { quoteRequest = null; return []; });
+    return quoteRequest;
+}
+
 if (quoteButton && bubble) {
+    for (const intent of ['pointerenter', 'pointerdown', 'focus']) quoteButton.addEventListener(intent, loadQuotes);
     quoteButton.addEventListener('click', async () => {
         const version = ++quoteVersion;
+        // One quote per click: on a slow connection the dino says its own line and sticks to it.
+        const quotes = await Promise.race([loadQuotes(), new Promise(resolve => setTimeout(resolve, 600, []))]);
+        if (version !== quoteVersion) return;
         bubble.hidden = false;
         quoteButton.setAttribute('aria-expanded', 'true');
-        displayQuote(fallback);
-        if (!quoteRequest) {
-            quoteRequest = fetch(document.body.dataset.quotesSrc)
-                .then(response => { if (!response.ok) throw new Error('Quote snapshot unavailable'); return response.json(); })
-                .then(quotes => Array.isArray(quotes) ? quotes.filter(q => typeof q?.text === 'string' && typeof q?.source === 'string') : [])
-                .catch(() => { quoteRequest = null; return []; });
-        }
-        const quotes = await quoteRequest;
-        if (version !== quoteVersion || bubble.hidden) return;
         displayQuote(quotes.length ? quotes[Math.floor(Math.random() * quotes.length)] : fallback);
     });
     document.addEventListener('click', event => {
