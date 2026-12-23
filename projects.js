@@ -3,6 +3,7 @@ const root = document.querySelector('[data-projects]');
 const dialog = document.querySelector('#project-dialog');
 if (root && dialog && typeof dialog.showModal === 'function') {
     const mobile = matchMedia('(max-width: 768px)');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const desktop = document.querySelector('#selected-project');
     const mobileContent = document.querySelector('#dialog-project');
     const empty = document.querySelector('.project-empty');
@@ -11,15 +12,7 @@ if (root && dialog && typeof dialog.showModal === 'function') {
     let currentId = null;
     let article = null;
     let lastTrigger = null;
-    let layoutIsMobile = null;
     document.body.classList.add('projects-enhanced');
-    // A tall article scrolls naturally before sticking at its lower edge.
-    function positionArticle() {
-        if (!mobile.matches) desktop.style.top = `${Math.min(32, innerHeight - desktop.offsetHeight - 32)}px`;
-    }
-    const articleSize = new ResizeObserver(positionArticle);
-    articleSize.observe(desktop);
-    window.addEventListener('resize', positionArticle, { passive: true });
 
     function routeId() {
         const match = location.pathname.match(/^\/projects\/([a-z0-9-]+)\/?$/);
@@ -51,7 +44,6 @@ if (root && dialog && typeof dialog.showModal === 'function') {
             mobileContent.replaceChildren();
             empty.hidden = false;
             document.body.classList.remove('has-project');
-            layoutIsMobile = mobile.matches;
             return;
         }
         empty.hidden = true;
@@ -66,7 +58,6 @@ if (root && dialog && typeof dialog.showModal === 'function') {
             if (article.parentElement !== desktop) desktop.replaceChildren(article);
             if (hadDialog) links.find(link => link.dataset.projectLink === currentId)?.focus({ preventScroll: true });
         }
-        layoutIsMobile = mobile.matches;
         document.dispatchEvent(new Event('site:content'));
     }
 
@@ -100,10 +91,12 @@ if (root && dialog && typeof dialog.showModal === 'function') {
             history.pushState({ ...history.state, bilykProjects: { depth } }, '', `/projects/${id}`);
             renderRoute();
         }
-        // Choosing an item low in the list must reveal the new story's beginning.
-        if (!mobile.matches && article.querySelector('.project-heading').getBoundingClientRect().top < 24) {
-            window.scrollTo({ top: Math.max(0, scrollY + root.getBoundingClientRect().top - 32), behavior: 'instant' });
-        }
+        if (mobile.matches) return;
+        // The list stays put; the pane shows the new story from its start. Only at the very
+        // end of the page does the footer push the pane up: scroll back just enough to see it.
+        desktop.scrollTop = 0;
+        const hiddenPart = desktop.getBoundingClientRect().top - 20;
+        if (hiddenPart < 0) window.scrollBy({ top: hiddenPart, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
     }
 
     function closeProject() {
@@ -131,9 +124,7 @@ if (root && dialog && typeof dialog.showModal === 'function') {
         if (event.key === 'Escape' && currentId && !dialog.open) closeProject();
     });
     window.addEventListener('popstate', renderRoute);
-    mobile.addEventListener('change', () => {
-        if (layoutIsMobile !== mobile.matches) present();
-    });
+    mobile.addEventListener('change', present);
     // Reuse the server-rendered article on a direct URL, including its chosen image.
     currentId = routeId();
     article = desktop.querySelector('.project-content');

@@ -105,13 +105,16 @@ a.contact-item:focus-visible .icon-color { opacity: 1; }
 .project-detail { align-self: stretch; min-width: 0; }
 .project-empty { position: sticky; top: 3rem; padding-top: 2rem; }
 .dino-neck { width: min(100%, 397px); height: auto; margin-left: auto; }
-#selected-project { position: sticky; top: 2rem; }
+/* The pane scrolls on its own, so choosing a project never moves the list. */
+#selected-project { position: sticky; top: 1.25rem; max-height: calc(100dvh - 2.5rem); margin-inline: -.5rem; padding-inline: .5rem; overflow-y: auto; scrollbar-width: thin; }
 .project-content { padding-top: .85rem; }
 .project-heading { margin-bottom: 1.5rem; }
 .project-heading h2 { font-size: 1.8rem; line-height: 1.2; letter-spacing: -.025em; overflow-wrap: anywhere; }
 .project-heading .project-year { margin-top: .5rem; }
 .project-subtitle { margin-top: .35rem; color: var(--text-secondary); font-size: 1rem; }
 .project-image { position: relative; margin-bottom: 1.75rem; border-radius: 12px; aspect-ratio: 1; background: #f5f5f5; overflow: hidden; }
+/* On a laptop the cover shrinks before the story has to scroll. */
+@media (min-width: 769px) { .project-image { width: min(100%, max(20rem, 100dvh - 31rem)); } }
 .project-image img, .project-image video { width: 100%; height: 100%; object-fit: cover; }
 .project-video { pointer-events: none; }
 .media-error { position: absolute; inset: 0; display: grid; place-content: center; padding: 2rem; text-align: center; color: var(--text-secondary); font-size: .875rem; }
@@ -164,7 +167,7 @@ body.project-dialog-open { overflow: hidden; }
     .project-item { padding-inline: .85rem; }
     .project-content { padding-top: 0; }
     .project-heading h2 { font-size: 1.75rem; }
-    #selected-project { position: static; }
+    #selected-project { position: static; max-height: none; margin-inline: 0; padding-inline: 0; overflow: visible; }
     .project-description { font-size: 1rem; }
     .hero-cv { flex-direction: column; gap: 1.5rem; align-items: center; margin-bottom: 2.5rem; }
     .hero-cv-image { width: 120px; height: 120px; }
