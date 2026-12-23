@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Rebuild optimized media. Requires Pillow, ffmpeg and cwebp."""
+"""Rebuild optimized media. Requires Pillow, ffmpeg and cwebp.
+
+Pass key prefixes to rebuild only some of it: prepare_media.py dino icon
+"""
 import hashlib
 import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 from PIL import Image, ImageSequence
 
@@ -14,11 +18,14 @@ OUTPUT = ROOT / 'static' / 'optimized'
 
 def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    manifest = {}
+    only = tuple(sys.argv[1:])
+    manifest = json.loads((OUTPUT / 'manifest.json').read_text()) if only else {}
     with tempfile.TemporaryDirectory(prefix='bilyk-media-') as directory:
         temp = Path(directory)
 
         def save(key, extension, command):
+            if only and not key.startswith(only):
+                return
             target = temp / f'{key}.{extension}'
             if callable(command):
                 command(target)
@@ -32,15 +39,26 @@ def main():
         def webp(key, source, width):
             save(key, 'webp', ['cwebp', '-quiet', '-q', '84', '-resize', str(width), '0', str(ROOT / source), '-o'])
 
-        def poster(key, source, width):
+        def ink(frame):
+            # The dinosaurs are black lines on white. Keeping only their darkness as opacity, in 16 steps,
+            # makes a lossless file several times smaller than a lossy one.
+            paper = Image.alpha_composite(Image.new('RGBA', frame.size, 'white'), frame).convert('L')
+            alpha = paper.point([255 - round(value / 17) * 17 for value in range(256)])
+            black = Image.new('L', frame.size, 0)
+            return Image.merge('RGBA', (black, black, black, alpha))
+
+        def poster(key, source, width, drawing=False):
             def encode(target):
                 with Image.open(ROOT / source) as original:
                     frame = original.convert('RGBA')
                     frame.thumbnail((width, width), Image.Resampling.LANCZOS)
-                    frame.save(target, 'WEBP', quality=85, method=6)
+                    if drawing:
+                        ink(frame).save(target, 'WEBP', lossless=True, quality=100, method=6)
+                    else:
+                        frame.save(target, 'WEBP', quality=85, method=6)
             save(key, 'webp', encode)
 
-        def animation(key, source, width):
+        def animation(key, source, width, drawing=False):
             def encode(target):
                 frames, durations = [], []
                 with Image.open(ROOT / source) as original:
@@ -48,9 +66,9 @@ def main():
                         durations.append(frame.info.get('duration', 100))
                         copy = frame.convert('RGBA')
                         copy.thumbnail((width, width), Image.Resampling.LANCZOS)
-                        frames.append(copy)
-                frames[0].save(target, 'WEBP', save_all=True, append_images=frames[1:],
-                               duration=durations, loop=0, quality=72 if key == 'dino-skating' else 82, method=6)
+                        frames.append(ink(copy) if drawing else copy)
+                frames[0].save(target, 'WEBP', save_all=True, append_images=frames[1:], duration=durations,
+                               loop=0, lossless=drawing, quality=100 if drawing else 82, method=6)
             save(key, 'webp', encode)
 
         def video(key, source, width):
@@ -61,9 +79,9 @@ def main():
             webp(f'command-{size}', 'static/command.png', size)
         for size in (300, 480):
             webp(f'cv-photo-{size}', 'static/cv-photo.jpg', size)
-        for name, width in [('dino-skating', 200), ('dino-neck', 397)]:
-            poster(f'{name}-still', f'static/{name}.gif', width)
-            animation(name, f'static/{name}.gif', width)
+        for name, width in [('dino-skating', 300), ('dino-neck', 397)]:
+            poster(f'{name}-still', f'static/{name}.gif', width, drawing=True)
+            animation(name, f'static/{name}.gif', width, drawing=True)
         poster('cv-alternate-still', 'static/cv-second-photo.gif', 480)
         video('cv-alternate', 'static/cv-second-photo.gif', 480)
         poster('hot-pie-still', 'projects/hot-pie.gif', 420)
@@ -77,6 +95,9 @@ def main():
                 source = 'static/sources/transponster.png'
             for size in (400, 800):
                 webp(f"project-{project['id']}-{size}", source, size)
+        for icon in sorted((ROOT / 'static/contact').iterdir()):
+            if icon.suffix in ('.png', '.webp'):
+                poster(f'icon-{icon.stem}', icon.relative_to(ROOT), 84)
         # Keep the nail-art easter egg without downloading its GIF on page entry.
         poster('nails-still', 'static/contact/nails.gif', 180)
         animation('nails', 'static/contact/nails.gif', 180)

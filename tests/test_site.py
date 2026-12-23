@@ -82,6 +82,21 @@ class StaticSiteTests(unittest.TestCase):
                             value=candidate.strip().split()[0]
                             self.assertTrue((ROOT/'dist'/value.lstrip('/')).is_file(), (file, value))
 
+    def test_visitors_get_cacheable_assets_only(self):
+        for file in self.manifest['files']:
+            if not file.endswith('.html'): continue
+            page = Page((ROOT/'dist'/file).read_text())
+            for tag, attrs, _ in page.elements:
+                value = attrs.get('src','')
+                if value.startswith('/static/'):
+                    self.assertRegex(value, r'\.[0-9a-f]{12}\.\w+$', (file, tag))
+
+    def test_prerender_rules_skip_downloads_and_in_place_links(self):
+        rules = json.loads((ROOT/'dist/speculation-rules.json').read_text())['prerender'][0]['where']['and']
+        self.assertIn({'not': {'href_matches': '/work/cv.pdf'}}, rules)
+        self.assertTrue(any('[data-project-link]' in json.dumps(rule) for rule in rules))
+        self.assertIn('/speculation-rules.json', (ROOT/'dist/.htaccess').read_text())
+
     def test_build_is_repeatable(self):
         before={p:(ROOT/'dist'/p).read_bytes() for p in self.manifest['files']}
         build_site()

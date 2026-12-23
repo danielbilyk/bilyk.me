@@ -5,10 +5,10 @@
   "command-180": "/static/optimized/command-180.a0921dda0b88.webp",
   "cv-photo-300": "/static/optimized/cv-photo-300.e8c69978b3eb.webp",
   "cv-photo-480": "/static/optimized/cv-photo-480.723613838e84.webp",
-  "dino-skating-still": "/static/optimized/dino-skating-still.07600bb148ab.webp",
-  "dino-skating": "/static/optimized/dino-skating.38d16ecdc660.webp",
-  "dino-neck-still": "/static/optimized/dino-neck-still.7e9c1e536310.webp",
-  "dino-neck": "/static/optimized/dino-neck.e58791d5dc81.webp",
+  "dino-skating-still": "/static/optimized/dino-skating-still.5780f8e20e21.webp",
+  "dino-skating": "/static/optimized/dino-skating.1c206e0cd861.webp",
+  "dino-neck-still": "/static/optimized/dino-neck-still.3b44b03c0655.webp",
+  "dino-neck": "/static/optimized/dino-neck.5a328d62da78.webp",
   "cv-alternate-still": "/static/optimized/cv-alternate-still.46ce037f8531.webp",
   "cv-alternate": "/static/optimized/cv-alternate.cef44013e0bd.mp4",
   "hot-pie-still": "/static/optimized/hot-pie-still.d44413792ad9.webp",
@@ -36,5 +36,11 @@
   "project-yevhen-23-400": "/static/optimized/project-yevhen-23-400.83f1023d44dc.webp",
   "project-yevhen-23-800": "/static/optimized/project-yevhen-23-800.3e769c21806a.webp",
   "nails-still": "/static/optimized/nails-still.5bba075aa014.webp",
-  "nails": "/static/optimized/nails.ed3774d5a341.webp"
+  "nails": "/static/optimized/nails.ed3774d5a341.webp",
+  "icon-github-logo": "/static/optimized/icon-github-logo.dfa66debb114.webp",
+  "icon-goodreads-logo-color": "/static/optimized/icon-goodreads-logo-color.226014800d35.webp",
+  "icon-linkedin-logo-color": "/static/optimized/icon-linkedin-logo-color.d5daeacbe5e9.webp",
+  "icon-linkedin-logo": "/static/optimized/icon-linkedin-logo.f08441fd2887.webp",
+  "icon-spotify-logo-color": "/static/optimized/icon-spotify-logo-color.63fd6bb8725a.webp",
+  "icon-spotify-logo": "/static/optimized/icon-spotify-logo.c0fb3029abb9.webp"
 }

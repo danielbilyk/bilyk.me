@@ -3,23 +3,53 @@ const root = document.querySelector('[data-projects]');
 const dialog = document.querySelector('#project-dialog');
 if (root && dialog && typeof dialog.showModal === 'function') {
     const mobile = matchMedia('(max-width: 768px)');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const desktop = document.querySelector('#selected-project');
     const mobileContent = document.querySelector('#dialog-project');
     const empty = document.querySelector('.project-empty');
     const links = [...document.querySelectorAll('[data-project-link]')];
     const templates = new Map([...document.querySelectorAll('[data-project-template]')].map(template => [template.dataset.projectTemplate, template]));
+    const articles = new Map();
     let currentId = null;
     let article = null;
     let lastTrigger = null;
-    let layoutIsMobile = null;
     document.body.classList.add('projects-enhanced');
-    // A tall article scrolls naturally before sticking at its lower edge.
-    function positionArticle() {
-        if (!mobile.matches) desktop.style.top = `${Math.min(32, innerHeight - desktop.offsetHeight - 32)}px`;
+
+    // One live article per project: coming back to a project never reloads its cover.
+    function getArticle(id) {
+        if (articles.has(id)) return articles.get(id);
+        const created = document.importNode(templates.get(id).content.firstElementChild, true);
+        articles.set(id, created);
+        created.querySelector('.project-image img')?.addEventListener('error', () => articles.delete(id));
+        return created;
     }
-    const articleSize = new ResizeObserver(positionArticle);
-    articleSize.observe(desktop);
-    window.addEventListener('resize', positionArticle, { passive: true });
+
+    // Fetch and decode a cover before it is needed.
+    function warm(id) {
+        const image = getArticle(id).querySelector('.project-image img, .project-image video');
+        if (image instanceof HTMLVideoElement) {
+            const poster = new Image();
+            poster.src = image.poster;
+            return poster.decode().catch(() => {});
+        }
+        if (image.dataset.src) {
+            // Set srcset before src so the browser selects a single candidate.
+            image.srcset = image.dataset.srcset;
+            image.src = image.dataset.src;
+            delete image.dataset.srcset;
+            delete image.dataset.src;
+        }
+        return image.decode().catch(() => {});
+    }
+
+    // A ready cover appears with its text. A late one fades in instead of popping.
+    function revealCover() {
+        const image = article.querySelector('.project-image img');
+        if (!image) return;
+        if (image.complete) { image.decoding = 'sync'; return; }
+        image.classList.add('loading');
+        for (const type of ['load', 'error']) image.addEventListener(type, () => image.classList.remove('loading'), { once: true });
+    }
 
     function routeId() {
         const match = location.pathname.match(/^\/projects\/([a-z0-9-]+)\/?$/);
@@ -44,48 +74,53 @@ if (root && dialog && typeof dialog.showModal === 'function') {
         document.body.classList.remove('project-dialog-open');
     }
 
-    function present() {
+    // `instant` skips the dialog's transition: on arrival, on a layout change, and when
+    // the browser has already animated the swipe back.
+    function present({ instant = false } = {}) {
+        dialog.classList.toggle('instant', instant);
         if (!currentId || !article) {
+            // The closing dialog keeps its article while it fades out.
             closeDialog();
             desktop.replaceChildren();
-            mobileContent.replaceChildren();
             empty.hidden = false;
             document.body.classList.remove('has-project');
-            layoutIsMobile = mobile.matches;
             return;
         }
+        warm(currentId);
+        revealCover();
         empty.hidden = true;
         document.body.classList.add('has-project');
         if (mobile.matches) {
             if (article.parentElement !== mobileContent) mobileContent.replaceChildren(article);
             document.body.classList.add('project-dialog-open');
-            if (!dialog.open) { dialog.showModal(); dialog.scrollTop = 0; }
+            if (!dialog.open) {
+                dialog.showModal();
+                dialog.focus({ preventScroll: true });
+                dialog.scrollTop = 0;
+            }
         } else {
             const hadDialog = dialog.open;
             closeDialog();
             if (article.parentElement !== desktop) desktop.replaceChildren(article);
             if (hadDialog) links.find(link => link.dataset.projectLink === currentId)?.focus({ preventScroll: true });
         }
-        layoutIsMobile = mobile.matches;
         document.dispatchEvent(new Event('site:content'));
     }
 
-    function renderRoute() {
+    function renderRoute(options) {
         const nextId = routeId();
         const previousId = currentId;
         if (nextId !== currentId || !article) {
-            // Dispose the previous media before replacing it: no stale callbacks or preload races.
-            article?.querySelectorAll('video').forEach(video => { video.pause(); video.removeAttribute('src'); video.load(); });
-            article?.remove();
+            article?.querySelector('video')?.pause();
             currentId = nextId;
-            article = nextId ? templates.get(nextId).content.firstElementChild.cloneNode(true) : null;
+            article = nextId ? getArticle(nextId) : null;
         }
         links.forEach(link => {
             if (link.dataset.projectLink === nextId) link.setAttribute('aria-current', 'true');
             else link.removeAttribute('aria-current');
         });
         setMetadata(nextId);
-        present();
+        present(options);
         if (!nextId && previousId) {
             const target = lastTrigger?.isConnected ? lastTrigger : links.find(link => link.dataset.projectLink === previousId);
             target?.focus({ preventScroll: true });
@@ -100,10 +135,12 @@ if (root && dialog && typeof dialog.showModal === 'function') {
             history.pushState({ ...history.state, bilykProjects: { depth } }, '', `/projects/${id}`);
             renderRoute();
         }
-        // Choosing an item low in the list must reveal the new story's beginning.
-        if (!mobile.matches && article.querySelector('.project-heading').getBoundingClientRect().top < 24) {
-            window.scrollTo({ top: Math.max(0, scrollY + root.getBoundingClientRect().top - 32), behavior: 'instant' });
-        }
+        if (mobile.matches) return;
+        // The list stays put; the pane shows the new story from its start. Only at the very
+        // end of the page does the footer push the pane up: scroll back just enough to see it.
+        desktop.scrollTop = 0;
+        const hiddenPart = desktop.getBoundingClientRect().top - 20;
+        if (hiddenPart < 0) window.scrollBy({ top: hiddenPart, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
     }
 
     function closeProject() {
@@ -124,19 +161,41 @@ if (root && dialog && typeof dialog.showModal === 'function') {
         link.addEventListener('keydown', event => {
             if (event.key === ' ') { event.preventDefault(); navigate(link.dataset.projectLink, link); }
         });
+        for (const intent of ['pointerenter', 'pointerdown', 'focus']) link.addEventListener(intent, () => warm(link.dataset.projectLink));
     }
+
+    // When the page itself is done, warm the projects on screen one at a time.
+    const queue = new Set();
+    let warming = false;
+    async function warmQueue() {
+        if (warming) return;
+        warming = true;
+        for (const id of queue) { queue.delete(id); await warm(id); }
+        warming = false;
+    }
+    const onScreen = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+            const id = entry.target.dataset.projectLink;
+            if (entry.isIntersecting) queue.add(id); else queue.delete(id);
+        }
+        warmQueue();
+    });
+    const connection = navigator.connection;
+    if (!connection?.saveData && !/2g/.test(connection?.effectiveType)) {
+        const start = () => links.forEach(link => onScreen.observe(link));
+        if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
+    }
+
     dialog.querySelector('[data-close-project]').addEventListener('click', closeProject);
     dialog.addEventListener('cancel', event => { event.preventDefault(); closeProject(); });
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape' && currentId && !dialog.open) closeProject();
     });
-    window.addEventListener('popstate', renderRoute);
-    mobile.addEventListener('change', () => {
-        if (layoutIsMobile !== mobile.matches) present();
-    });
+    window.addEventListener('popstate', event => renderRoute({ instant: event.hasUAVisualTransition === true }));
+    mobile.addEventListener('change', () => present({ instant: true }));
     // Reuse the server-rendered article on a direct URL, including its chosen image.
     currentId = routeId();
     article = desktop.querySelector('.project-content');
-    if (currentId && !article) article = templates.get(currentId).content.firstElementChild.cloneNode(true);
-    present();
+    if (article) articles.set(currentId, article);
+    present({ instant: true });
 }
