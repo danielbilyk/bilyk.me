@@ -45,7 +45,8 @@ Install these only when rebuilding images/video or the downloadable CV:
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 brew install ffmpeg webp
-.venv/bin/python scripts/prepare_media.py
+.venv/bin/python scripts/prepare_media.py            # everything
+.venv/bin/python scripts/prepare_media.py dino icon  # only keys with these prefixes
 .venv/bin/python scripts/build_cv.py
 python3 scripts/build.py
 ```
@@ -58,24 +59,24 @@ On other platforms install `ffmpeg` and `cwebp` through the platform package man
 
 A push to `main` is a deploy. `.github/workflows/deploy.yml` runs the tests, then asks the server to publish that commit: it builds the site from a clean export and syncs `dist/` into the document root. Nothing from the source checkout is ever served. To roll back, re-run an older "Deploy" run in GitHub Actions.
 
-The included `.htaccess` handles clean URLs, blocks private paths and directory listing, sets a restrictive CSP, and caches files with content hashes for a year. Apache needs `mod_rewrite`, `mod_headers`, `mod_mime`, `mod_dir`, and `AllowOverride All` for the public directory. Hashed assets of earlier releases stay on the server, so an already-open page can still load its media.
+The included `.htaccess` handles clean URLs, blocks private paths and directory listing, sets a restrictive CSP, and caches files with content hashes for a year. HTML stays fresh for five minutes, so after a deploy a visitor may see the previous page that long; a reload always checks the server. Apache needs `mod_rewrite`, `mod_headers`, `mod_mime`, `mod_dir`, and `AllowOverride All` for the public directory. Hashed assets of earlier releases stay on the server, so an already-open page can still load its media.
 
-## Local validation, September 2026
+## How it stays fast
 
-- All six static tests pass. Python and Apache each pass 26 route/security checks, three canonical redirect checks, and a video byte-range check.
-- Static tests cover safe rich text/URLs, no-JavaScript project routes, deferred media, public output boundaries, asset references and repeatable builds.
-- Browser checks cover keyboard selection, native dialog focus, Back/Forward/Escape, video playback and 320/390 px layouts.
-- Selecting a project near the bottom of the desktop list reveals the new article's heading; resizing an open mobile dialog restores the desktop article. The final browser check reported no console warnings or errors.
-- PDF is generated from the shared CV source and visually checked after rendering.
-- The optional live-server check is `python3 scripts/check_http.py`; it defaults to localhost:8000. Pass `--base http://localhost:8001` to check an Apache instance too.
+- **Projects.** The article is a sticky pane with its own scroll, so choosing a project never moves the list. Covers of the projects on screen load one at a time after the page is done (not with Save-Data or on 2G); hover, focus or touch loads one at once.
+- **Dinosaurs.** Drawings are lossless opacity masks, not lossy pictures. The skater's place on the line comes from the clock, so it rides on across pages and tab switches. Nothing is swapped back to a still unless motion is paused.
+- **Navigation.** The other sections are fetched after load and open from cache. `speculation-rules.json` lets Chromium prerender a hovered link; Apache announces it in a header, so the CSP needs no inline script. Pages crossfade in 120 ms where the browser supports it.
+- **Motion.** Everything above respects `prefers-reduced-motion` and the footer's Pause button.
 
-File-size results (decimal units, before HTTP compression):
+Measured in December 2026 in Chromium against Apache with this `.htaccess`:
 
-| Resource | Before | After |
+| | Before | After |
 | --- | --- | --- |
-| Project media collection | 43.29 MB plus the remote Transponster cover | 2.41 MB including all largest covers, video and its poster; loaded only when selected |
-| Hot Pie animation | 29.53 MB GIF | 1.79 MB MP4, about 16.5 times smaller |
-| Work photo | 1.59 MB | 11.9 KB at 480 px |
-| Downloadable CV | 1.87 MB | 133.1 KB, two pages |
+| Page jump on choosing a project from the lower half of the list | up to 734 px | 0; up to 168 px, smoothly, at the very end of the page |
+| Project cover after a click (4x CPU slowdown, 4 Mbit/s, 120 ms latency) | 184–308 ms | 13–65 ms |
+| Next page painted after a click in the menu (120 ms latency) | 160–176 ms | 52–80 ms |
+| Skater animation | 167 KB, 200 px | 75 KB, 300 px |
+| Connect, first visit | 537 KB | 145 KB |
+| Projects, first visit at 1440x900 | 99 KB | 390 KB, covers included |
 
-The unselected Projects page plus its HTML, scripts, stylesheet, icons, avatar variants, static footer poster and animated neck totals at most 154 KB of file bytes. Scrolling to the footer can load another 167 KB for the skater animation; using the quote button loads the local quote snapshot. This is an asset-size calculation, not a measured LCP/INP/CLS or a promise of a tenfold speedup on every device.
+Safari and Firefox were not measured. The optional live-server check is `python3 scripts/check_http.py`; it defaults to localhost:8000. Pass `--base http://localhost:8001` to check an Apache instance too.
