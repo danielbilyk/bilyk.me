@@ -95,6 +95,9 @@ def main():
                 source = 'static/sources/transponster.png'
             for size in (400, 800):
                 webp(f"project-{project['id']}-{size}", source, size)
+        for icon in sorted((ROOT / 'static/contact').iterdir()):
+            if icon.suffix in ('.png', '.webp'):
+                poster(f'icon-{icon.stem}', icon.relative_to(ROOT), 84)
         # Keep the nail-art easter egg without downloading its GIF on page entry.
         poster('nails-still', 'static/contact/nails.gif', 180)
         animation('nails', 'static/contact/nails.gif', 180)

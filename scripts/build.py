@@ -129,6 +129,10 @@ def build_site():
 <img class="dino-userpic" src="{media[prefix + '-120']}" srcset="{media[prefix + '-120']} 2x, {media[prefix + '-180']} 3x" width="60" height="60" alt="{'The Command key' if command else 'Dinosaur mascot'}"></button>
 <span class="dino-tooltip" id="dino-quote" role="status" hidden><span class="quote-text"></span><a class="quote-source" target="_blank" rel="noopener noreferrer"></a></span></span>'''
 
+    # Pages name the original icon; visitors get a small one that caches for a year.
+    def icon(match):
+        return media.get(f'icon-{match[1]}') or asset(match[0].lstrip('/'))
+
     def project_card(project, lazy=True):
         key = project['id']; title = escape(project['title'])
         attributes = 'data-src' if lazy else 'src'
@@ -193,13 +197,11 @@ def build_site():
         values = {'AVATAR': avatar(), 'CV_PHOTO': photo, 'CV_INTRO': escape(cv['intro']),
                   'CV_SKILLS': escape(cv['skills']), 'CV_SECTIONS': cv_sections(cv)}
         content = fill((ROOT / f'src/pages/{name}.html').read_text(), values)
+        content = re.sub(r'/static/contact/([\w-]+)\.(\w+)', icon, content)
         if name == 'say-hi':
             content = content.replace('<h2 class="vibe-check-header">Vibe check</h2>', f'<h2 class="vibe-check-header">Vibe check <img class="vibe-nails" src="{media["nails-still"]}" data-motion-src="{media["nails"]}" data-motion-hover width="48" height="48" alt="" loading="lazy"></h2>')
         page(path, title, description, content, path, body_class)
     copy('static/CV-Bilyk-Daniel.pdf')
-    for path in (ROOT / 'static/contact').iterdir():
-        if path.suffix.lower() in ('.png', '.svg', '.webp'):
-            copy(str(path.relative_to(ROOT)))
     copy('.htaccess')
     write('404.html', '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Page not found — Daniel Bilyk</title><link rel="stylesheet" href="' + common['STYLESHEET'] + '"><main class="container"><h1>Nothing here. Yet.</h1><p>Even the dinosaur couldn’t find this page.</p><p><a href="/">Back home</a></p></main></html>')
     write('robots.txt', 'User-agent: *\nAllow: /\nSitemap: https://bilyk.me/sitemap.xml\n')
