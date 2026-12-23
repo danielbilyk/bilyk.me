@@ -93,7 +93,11 @@ if (root && dialog && typeof dialog.showModal === 'function') {
         if (mobile.matches) {
             if (article.parentElement !== mobileContent) mobileContent.replaceChildren(article);
             document.body.classList.add('project-dialog-open');
-            if (!dialog.open) { dialog.showModal(); dialog.scrollTop = 0; }
+            if (!dialog.open) {
+                dialog.showModal();
+                dialog.focus({ preventScroll: true });
+                dialog.scrollTop = 0;
+            }
         } else {
             const hadDialog = dialog.open;
             closeDialog();
