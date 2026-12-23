@@ -194,7 +194,7 @@ def build_site():
                   'CV_SKILLS': escape(cv['skills']), 'CV_SECTIONS': cv_sections(cv)}
         content = fill((ROOT / f'src/pages/{name}.html').read_text(), values)
         if name == 'say-hi':
-            content = content.replace('<h2 class="vibe-check-header">Vibe check</h2>', f'<h2 class="vibe-check-header">Vibe check <img class="vibe-nails" src="{media["nails-still"]}" data-motion-src="{media["nails"]}" width="48" height="48" alt="" loading="lazy"></h2>')
+            content = content.replace('<h2 class="vibe-check-header">Vibe check</h2>', f'<h2 class="vibe-check-header">Vibe check <img class="vibe-nails" src="{media["nails-still"]}" data-motion-src="{media["nails"]}" data-motion-hover width="48" height="48" alt="" loading="lazy"></h2>')
         page(path, title, description, content, path, body_class)
     copy('static/CV-Bilyk-Daniel.pdf')
     for path in (ROOT / 'static/contact').iterdir():

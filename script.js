@@ -2,10 +2,10 @@
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let explicitlyPaused = false;
 try { explicitlyPaused = localStorage.getItem('bilyk-motion') === 'paused'; } catch { /* Optional preference storage. */ }
-const motionAllowed = () => !reducedMotion.matches && !explicitlyPaused && !document.hidden;
-const initialized = new WeakSet();
-const visible = new Set();
-const observed = new Set();
+const motionAllowed = () => !reducedMotion.matches && !explicitlyPaused;
+const onScreen = new WeakSet();
+const watched = new Set();
+const checked = new WeakSet();
 
 function play(video) {
     video.muted = true;
@@ -15,55 +15,66 @@ function play(video) {
     if (playback) playback.catch(() => { /* Keep the still frame if the browser refuses motion. */ });
 }
 
-function updateMotion() {
-    const running = motionAllowed();
-    document.documentElement.dataset.motion = running ? 'running' : 'paused';
-    document.querySelectorAll('.motion-toggle').forEach(button => {
-        button.hidden = reducedMotion.matches;
-        button.textContent = explicitlyPaused ? 'Play motion' : 'Pause motion';
-        button.setAttribute('aria-pressed', String(explicitlyPaused));
-    });
-    for (const element of observed) {
-        if (!element.isConnected) {
-            observed.delete(element);
-            visible.delete(element);
-            observer.unobserve(element);
-            continue;
-        }
-        if (element instanceof HTMLVideoElement) {
-            if (running && visible.has(element) && element.dataset.autoplay === 'true') play(element);
-            else if (!running || !visible.has(element)) element.pause();
-        } else {
-            if (!element.dataset.stillSrc) element.dataset.stillSrc = element.src;
-            const src = running && visible.has(element) ? element.dataset.motionSrc : element.dataset.stillSrc;
-            if (src && element.src !== new URL(src, location.href).href) element.src = src;
-        }
+// Once a drawing moves it keeps moving: browsers already idle whatever is off screen or in
+// a background tab, and swapping it back to a still only makes it restart.
+function updateMedia(element) {
+    if (element instanceof HTMLVideoElement) {
+        if (motionAllowed() && !document.hidden && onScreen.has(element)) play(element);
+        else element.pause();
+        return;
     }
-    const photo = document.querySelector('[data-photo-button]');
-    const video = photo?.querySelector('video');
-    if (video) {
-        if (running && photo.dataset.alternate === 'true') play(video);
-        else video.pause();
-    }
+    element.dataset.stillSrc ||= element.getAttribute('src');
+    const src = !motionAllowed() ? element.dataset.stillSrc : onScreen.has(element) ? element.dataset.motionSrc : null;
+    if (src && element.getAttribute('src') !== src) element.src = src;
 }
 
 const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-        if (entry.isIntersecting) visible.add(entry.target);
-        else visible.delete(entry.target);
+    for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) onScreen.add(target);
+        else if (target instanceof HTMLVideoElement) onScreen.delete(target);
+        updateMedia(target);
+        // A removed article comes back through site:content.
+        if (!target.isConnected) { observer.unobserve(target); watched.delete(target); }
     }
-    updateMotion();
 }, { rootMargin: '80px' });
 
-function activateMedia(root = document) {
-    for (const element of root.querySelectorAll('[data-motion-src], video[data-autoplay]')) {
-        if (observed.has(element)) continue;
-        observed.add(element);
+function updateMotion() {
+    document.documentElement.dataset.motion = motionAllowed() ? 'running' : 'paused';
+    for (const button of document.querySelectorAll('.motion-toggle')) {
+        button.hidden = reducedMotion.matches;
+        button.textContent = explicitlyPaused ? 'Play motion' : 'Pause motion';
+        button.setAttribute('aria-pressed', String(explicitlyPaused));
+    }
+    syncSkater();
+    updateAllMedia();
+}
+
+function updateAllMedia() {
+    watched.forEach(updateMedia);
+    const photo = document.querySelector('[data-photo-button]');
+    const video = photo?.querySelector('video');
+    if (!video) return;
+    if (motionAllowed() && !document.hidden && photo.dataset.alternate === 'true') play(video);
+    else video.pause();
+}
+
+// The skater's place on the line comes from the clock, so it rides on from page to page
+// instead of starting over on each one.
+function syncSkater() {
+    for (const ride of document.querySelector('.dino-skater')?.getAnimations() ?? []) {
+        ride.currentTime = Date.now() % ride.effect.getTiming().duration;
+    }
+}
+
+function activateMedia() {
+    for (const element of document.querySelectorAll('[data-motion-src]:not([data-motion-hover]), video[data-autoplay]')) {
+        if (watched.has(element)) continue;
+        watched.add(element);
         observer.observe(element);
     }
-    for (const media of root.querySelectorAll('.project-image img, .project-image video')) {
-        if (initialized.has(media)) continue;
-        initialized.add(media);
+    for (const media of document.querySelectorAll('.project-image img, .project-image video')) {
+        if (checked.has(media)) continue;
+        checked.add(media);
         const fail = () => {
             media.hidden = true;
             const message = media.parentElement.querySelector('.media-error');
@@ -84,9 +95,14 @@ for (const button of document.querySelectorAll('.motion-toggle')) {
         updateMotion();
     });
 }
+// An easter egg nobody hovers should not cost anything to load.
+for (const image of document.querySelectorAll('[data-motion-hover]')) {
+    image.parentElement.addEventListener('pointerenter', () => { if (motionAllowed()) image.src = image.dataset.motionSrc; }, { once: true });
+}
 reducedMotion.addEventListener('change', updateMotion);
-document.addEventListener('visibilitychange', updateMotion);
-document.addEventListener('site:content', () => { activateMedia(); updateMotion(); });
+document.addEventListener('visibilitychange', updateAllMedia);
+document.addEventListener('prerenderingchange', syncSkater);
+document.addEventListener('site:content', activateMedia);
 activateMedia();
 updateMotion();
 
