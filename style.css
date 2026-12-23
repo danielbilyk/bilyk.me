@@ -146,8 +146,10 @@ a.contact-item:focus-visible .icon-color { opacity: 1; }
 #project-dialog:focus-visible { outline: none; }
 #project-dialog.instant, #project-dialog.instant::backdrop { transition: none; }
 .project-dialog-header { position: sticky; top: 0; z-index: 1; margin: 0 -1.5rem .5rem; padding: 1rem 1.5rem .75rem; background: var(--background); }
-.back-button { display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; padding: .5rem .8rem; border-radius: 8px; border: 0; background: var(--light-blue); font-size: .9375rem; transition: transform 110ms ease-out; }
-.back-button:active { transform: scale(.97); transition-duration: 60ms; }
+/* Light blue means selected everywhere else, so Back wears it only while pressed or hovered. */
+.back-button { display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; margin-left: -.8rem; padding: .5rem .8rem; border-radius: 8px; border: 0; background: none; font-size: .9375rem; transition: transform 110ms ease-out, background-color 110ms ease-out; }
+@media (hover: hover) and (pointer: fine) { .back-button:hover { background: var(--light-blue); } }
+.back-button:active { background: var(--light-blue); transform: scale(.97); transition-duration: 60ms, 0s; }
 .back-button span { font-size: 1.3rem; line-height: 1; }
 body.project-dialog-open { overflow: hidden; }
 #dialog-project { max-width: 560px; margin-inline: auto; }
