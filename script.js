@@ -56,13 +56,6 @@ const observer = new IntersectionObserver(entries => {
 }, { rootMargin: '80px' });
 
 function activateMedia(root = document) {
-    for (const image of root.querySelectorAll('img[data-src]')) {
-        // Set sizes/srcset before src so the browser selects a single candidate.
-        if (image.dataset.srcset) image.srcset = image.dataset.srcset;
-        image.src = image.dataset.src;
-        delete image.dataset.src;
-        delete image.dataset.srcset;
-    }
     for (const element of root.querySelectorAll('[data-motion-src], video[data-autoplay]')) {
         if (observed.has(element)) continue;
         observed.add(element);
