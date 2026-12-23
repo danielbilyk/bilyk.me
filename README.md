@@ -73,7 +73,7 @@ Measured in December 2026 in Chromium against Apache with this `.htaccess`:
 | | Before | After |
 | --- | --- | --- |
 | Page jump on choosing a project from the lower half of the list | up to 734 px | 0; up to 168 px, smoothly, at the very end of the page |
-| Project cover after a click (4x CPU slowdown, 4 Mbit/s, 120 ms latency) | 184–308 ms | 13–65 ms |
+| Project cover after a click (4x CPU slowdown, 4 Mbit/s, 120 ms latency) | 184–308 ms | 11–74 ms |
 | Next page painted after a click in the menu (120 ms latency) | 160–176 ms | 52–80 ms |
 | Skater animation | 167 KB, 200 px | 75 KB, 300 px |
 | Connect, first visit | 537 KB | 145 KB |
