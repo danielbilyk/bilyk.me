@@ -8,7 +8,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from html_tools import rich_text, safe_url
-from build import build_site
+from build import WISH_CSP, build_site
 
 
 class Page(HTMLParser):
@@ -66,9 +66,10 @@ class StaticSiteTests(unittest.TestCase):
         for wish in json.loads((ROOT/'data/wishlist.json').read_text()):
             self.assertIn(wish['title'], unescape(html))
             if wish.get('link'): self.assertIn(wish['link'], links)
-        self.assertIn('<meta name="robots" content="noindex">', html)
+        for unlisted in (html, (ROOT/'dist/wishlist/add.html').read_text()): self.assertIn('<meta name="robots" content="noindex">', unlisted)
+        self.assertIn(WISH_CSP, (ROOT/'dist/.htaccess').read_text())
         for file in self.manifest['files']:
-            if file != 'wishlist.html' and file.endswith(('.html', '.xml')):
+            if not file.startswith('wishlist') and file.endswith(('.html', '.xml')):
                 self.assertNotIn('/wishlist', (ROOT/'dist'/file).read_text(), file)
 
     def test_public_output_excludes_private_files(self):

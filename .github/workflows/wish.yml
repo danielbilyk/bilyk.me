@@ -1,66 +1,59 @@
-# bilyk.me/wishlist/add opens an issue form. Its owner's answers become a commit, and the site is published.
-# If the shop hides something, the reply says what to fill in: edit the issue and this runs again.
+# bilyk.me/wishlist/add starts this with a wish. It becomes a commit, and the site is published.
+# The page finds the run by its ticket and reads the answer from the run's annotation.
 name: Wish
+run-name: Wish ${{ inputs.ticket }}
 
 on:
-  issues:
-    types: [opened, edited]
+  workflow_dispatch:
+    inputs:
+      wish:
+        description: JSON from the page
+        required: true
+        type: string
+      ticket:
+        description: What the page calls this run
+        required: false
+        type: string
 
 permissions:
   contents: write
-  issues: write
   actions: write
 
-concurrency:
-  group: wish-${{ github.event.issue.number }}
-  cancel-in-progress: false
-
 jobs:
-  add:
-    if: >-
-      github.event.issue.user.login == github.repository_owner && github.event.sender.login == github.repository_owner
-      && github.event.issue.state == 'open' && contains(github.event.issue.body, '### Link')
+  wish:
+    if: github.actor == github.repository_owner
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      ISSUE: ${{ github.event.issue.number }}
-      ISSUE_BODY: ${{ github.event.issue.body }}
+      WISH: ${{ inputs.wish }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ github.ref_name }}
 
-      - name: Add the wish
+      - name: Save the wish
         run: |
           set -euo pipefail
-          reply="$RUNNER_TEMP/reply.md"
-          trap 'gh issue comment "$ISSUE" --body "Something broke: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"' ERR
-          pip install --quiet --disable-pip-version-check 'Pillow>=12.0,<13'
+          export SUMMARY="$RUNNER_TEMP/summary"
+          pip install --quiet --disable-pip-version-check --only-binary :all: 'Pillow>=12.0,<13'
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           for attempt in 1 2 3 4 5; do
             status=0
-            python3 scripts/add_wish.py > "$reply" || status=$?
-            if [ "$status" = 2 ]; then
-              printf '\n\nEdit the issue and save: I will try again.\n' >> "$reply"
-              gh issue comment "$ISSUE" --body-file "$reply"
-              exit 0
-            fi
+            python3 scripts/add_wish.py || status=$?
+            # Something has to be filled in by hand. The page asks for it.
+            if [ "$status" = 2 ]; then exit 0; fi
             [ "$status" = 0 ]
             python3 -m unittest discover -s tests
             git add -A
-            git diff --cached --quiet && break
-            { echo "Wishlist: $(head -1 "$reply")"; printf '\nFrom issue #%s.\n' "$ISSUE"; } | git commit --quiet -F -
+            if git diff --cached --quiet; then break; fi
+            git commit --quiet -F "$SUMMARY"
             # Another wish may have landed meanwhile: start again on top of it.
-            git push --quiet origin HEAD:main && break
+            if git push --quiet origin "HEAD:$GITHUB_REF_NAME"; then break; fi
             [ "$attempt" != 5 ]
-            git fetch --quiet origin main
-            git reset --quiet --hard origin/main
+            git fetch --quiet origin "$GITHUB_REF_NAME"
+            git reset --quiet --hard FETCH_HEAD
           done
           # A push made with this token does not start other workflows by itself.
-          gh workflow run deploy.yml --ref main
-          printf '\nOn https://bilyk.me/wishlist in about half a minute.\n' >> "$reply"
-          gh issue comment "$ISSUE" --body-file "$reply"
-          gh issue close "$ISSUE"
+          if [ "$GITHUB_REF_NAME" = main ]; then gh workflow run deploy.yml --ref main; fi

@@ -23,6 +23,10 @@ BUDGET = 50
 SYMBOLS = {'EUR': '€', 'USD': '$', 'GBP': '£', 'UAH': '₴', 'JPY': '¥'}
 ROUGHLY_IN_EUROS = {'EUR': 1, 'USD': .9, 'GBP': 1.15, 'UAH': .02}  # Good enough to tell a small present from a big one.
 
+# The page for adding wishes talks to GitHub and shows pictures from shops. .htaccess says the same.
+WISH_CSP = CSP.replace("img-src 'self'", "img-src 'self' https: data: blob:").replace("connect-src 'self'", "connect-src 'self' https://api.github.com")
+WISH_KEY_URL = 'https://github.com/settings/personal-access-tokens/new?name=bilyk.me%2Fwishlist&description=Lets+the+wishlist+page+start+its+workflow&target_name=danielbilyk&expires_in=366&actions=write'
+
 
 def price_label(wish):
     if not wish.get('price'):
@@ -220,9 +224,11 @@ def build_site():
         return 0 < item.get('price', 0) * ROUGHLY_IN_EUROS.get(item.get('currency'), 1000) < BUDGET
 
     # Radio buttons and CSS do the filtering, so it works at once and without JavaScript.
-    options = ''.join(f'<label><input type="radio" name="kind" value="{key}"{" checked" if key == "all" else ""}><span>{escape(label)}</span></label>'
-                      for key, label in {'all': 'All', **KINDS}.items())
-    options += f'<label class="wish-budget"><input type="checkbox" name="small"><span>Under €{BUDGET}</span></label>'
+    def kinds(first, label):
+        return ''.join(f'<label><input type="radio" name="kind" value="{key}"{" checked" if key == first else ""}><span>{escape(text)}</span></label>'
+                       for key, text in {first: label, **KINDS}.items())
+
+    options = kinds('all', 'All') + f'<label class="wish-budget"><input type="checkbox" name="small"><span>Under €{BUDGET}</span></label>'
     # CSS cannot count, so the build says which combinations come out empty.
     nothing = ''.join(f'<li class="wish-nothing" data-kind="{key}" data-small>Nothing under €{BUDGET} here.</li>'
                       for key in KINDS if not any(item['kind'] == key and is_small(item) for item in wishes))
@@ -250,6 +256,11 @@ def build_site():
         'OPTIONS': options})
     page('/wishlist', 'Wishlist — Daniel Bilyk', "Things I'd be very happy to get.", content, None, 'wishlist-page',
          '<meta name="robots" content="noindex">')
+    bookmark = 'javascript:' + re.sub(r'\s*\n\s*', ' ', (ROOT / 'scripts/wish_bookmarklet.js').read_text().strip())
+    content = fill((ROOT / 'src/pages/wishlist-add.html').read_text(), {
+        'AVATAR': avatar(), 'OPTIONS': kinds('', 'Guess'), 'KEY_URL': escape(WISH_KEY_URL, quote=True), 'BOOKMARK': escape(bookmark)})
+    page('/wishlist/add', 'Add a wish — Daniel Bilyk', 'Only of use to Daniel.', content, None, 'wish-add-page',
+         f'<meta name="robots" content="noindex"><script src="{asset("wishes.js")}" type="module"></script>')
     copy('static/CV-Bilyk-Daniel.pdf')
     copy('.htaccess')
     write('404.html', '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Page not found — Daniel Bilyk</title><link rel="stylesheet" href="' + common['STYLESHEET'] + '"><main class="container"><h1>Nothing here. Yet.</h1><p>Even the dinosaur couldn’t find this page.</p><p><a href="/">Back home</a></p></main></html>')
@@ -266,7 +277,7 @@ def build_site():
         if path.is_relative_to(DIST.resolve()) and path.is_file():
             path.unlink()
     old_manifest.write_text(json.dumps({'files': sorted(files), 'cv_source_sha256': cv_hash}, indent=2) + '\n')
-    return len(paths) + 1, len(files)
+    return len(paths) + 2, len(files)
 
 
 if __name__ == '__main__':

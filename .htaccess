@@ -15,10 +15,8 @@ RewriteRule ^index\.html$ / [R=301,END]
 RewriteCond %{THE_REQUEST} \s/+([^?\s]+)\.html(?:[?\s]) [NC]
 RewriteRule ^ /%1 [R=301,END]
 RewriteRule ^work/cv\.pdf$ static/CV-Bilyk-Daniel.pdf [END]
-# The form behind it only listens to the owner of the repository.
-RewriteRule ^wishlist/add/?$ https://github.com/danielbilyk/bilyk.me/issues/new?template=wish.yml [R=302,END]
-# Explicitly resolve the route before Apache considers the projects/ directory.
-RewriteRule ^projects/?$ projects.html [END]
+# Explicitly resolve the routes before Apache considers the directories of the same name.
+RewriteRule ^(projects|wishlist)/?$ $1.html [END]
 RewriteCond %{DOCUMENT_ROOT}/$1.html -f
 RewriteRule ^(.+?)/?$ $1.html [END]
 
@@ -37,6 +35,13 @@ RewriteRule ^(.+?)/?$ $1.html [END]
         Header set Cache-Control "max-age=300"
         Header set Speculation-Rules "\"/speculation-rules.json\""
     </FilesMatch>
+    # Adding wishes: GitHub is the only other place it talks to, and shops' pictures are shown.
+    <Files "add.html">
+        Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data: blob:; media-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+        Header set Cache-Control "no-cache"
+        # Safari forgets what scripts store after a week. The page sends its key here once and gets it back as a cookie.
+        Header always set Set-Cookie "expr=wishlist-key=%{HTTP:X-Wishlist-Key}; Max-Age=31536000; Path=/wishlist; Secure; SameSite=Strict" "expr=%{HTTP:X-Wishlist-Key} =~ /^github_pat_[A-Za-z0-9_]{20,200}$/"
+    </Files>
     <Files "404.html">
         Header set Cache-Control "no-cache"
     </Files>
