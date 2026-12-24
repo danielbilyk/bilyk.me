@@ -25,30 +25,26 @@ jobs:
     if: github.actor == github.repository_owner
     runs-on: ubuntu-slim
     timeout-minutes: 10
-    env:
-      WISH: ${{ inputs.wish }}
     steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.ref_name }}
-          filter: blob:none
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/projects/
-            !/static/sources/*
-            /static/sources/wishlist/
-
-      # Changing words and prices needs no pictures.
-      - name: Get Pillow
-        if: ${{ !fromJSON(inputs.wish).id || fromJSON(inputs.wish).picture }}
-        run: >
-          pip install --quiet --disable-pip-version-check --break-system-packages --only-binary :all: 'Pillow>=12.0,<13'
-
       - name: Save the wish
         id: save
+        env:
+          WISH: ${{ inputs.wish }}
+          GH_TOKEN: ${{ github.token }}
+          # Changing words and prices needs no Pillow.
+          PICTURE: ${{ !fromJSON(inputs.wish).id || fromJSON(inputs.wish).picture != '' }}
         run: |
           set -euo pipefail
+          if [ "$PICTURE" = true ]; then
+            pip install --quiet --disable-pip-version-check --break-system-packages --only-binary :all: 'Pillow>=12.0,<13' &
+          else
+            true &
+          fi
+          # Half the time of actions/checkout. The originals of the project pictures stay behind.
+          git clone --quiet --depth 1 --branch "$GITHUB_REF_NAME" --filter=blob:none --no-checkout "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" .
+          git sparse-checkout set --no-cone '/*' '!/projects/' '!/static/sources/*' /static/sources/wishlist/
+          git checkout --quiet
+          wait $!
           export SUMMARY="$RUNNER_TEMP/summary"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -67,7 +63,7 @@ jobs:
               echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
               exit 0
             fi
-            git fetch --quiet origin "$GITHUB_REF_NAME"
+            git fetch --quiet --depth 1 origin "$GITHUB_REF_NAME"
             git reset --quiet --hard FETCH_HEAD
           done
           exit 1
