@@ -14,8 +14,8 @@ const usualHint = hint.textContent;
 const more = $('[data-more]');
 const wait = seconds => new Promise(resolve => setTimeout(resolve, seconds * 1000));
 
-let wishes = [];
-let pictures = {};
+// What the site knew when it was built. Good enough to show at once; GitHub has the latest.
+let { wishes, pictures } = JSON.parse($('[data-known]').textContent);
 let editing = null;
 let photo = '';
 let jobs = [];
@@ -35,7 +35,7 @@ const store = {
         document.cookie = `${KEY}=; Path=/wishlist; Max-Age=0; Secure; SameSite=Strict`;
     },
     saveJobs() {
-        try { localStorage.setItem(JOBS, JSON.stringify(jobs.map(({ row, picture, ...job }) => job))); } catch { /* Progress is a nicety. */ }
+        try { localStorage.setItem(JOBS, JSON.stringify(jobs.filter(job => job.run).map(({ picture, ...job }) => job))); } catch { /* Progress is a nicety. */ }
     },
     get jobs() {
         try { return JSON.parse(localStorage.getItem(JOBS)) || []; } catch { return []; }
@@ -86,7 +86,7 @@ $('[data-connect-form]').addEventListener('submit', async event => {
 });
 
 /* Rows, for the list and for work in progress. */
-const priceLabel = wish => wish.price ? (SYMBOLS[wish.currency] || `${wish.currency} `) + wish.price.toLocaleString('en', { minimumFractionDigits: wish.price % 1 ? 2 : 0 }) : '';
+const priceLabel = wish => typeof wish.price === 'string' ? wish.price : wish.price ? (SYMBOLS[wish.currency] || `${wish.currency} `) + wish.price.toLocaleString('en', { minimumFractionDigits: wish.price % 1 ? 2 : 0 }) : '';
 
 function makeRow(tag) {
     const item = document.createElement('li');
@@ -119,18 +119,33 @@ function drawTile(tile, id) {
     if (path) fillTile(tile, path, `https://raw.githubusercontent.com/${REPOSITORY}/main${path}`);
 }
 
-async function loadList() {
-    [wishes, pictures] = await Promise.all([file('data/wishlist.json'), file('static/optimized/manifest.json')]);
-    $('[data-rows]').replaceChildren(...wishes.map(wish => {
+// The list as it will be: what is on its way to GitHub already counts.
+const expected = () => jobs.reduceRight((list, { wish, picture }) => {
+    if (wish.remove) return list.filter(item => item.id !== wish.id);
+    return list.map(item => item.id === wish.id ? { ...item, ...wish, kind: wish.kind || item.kind, picture: picture || item.picture } : item);
+}, wishes);
+
+let drawn = '';
+function draw() {
+    const list = expected();
+    const now = JSON.stringify([list, pictures]);
+    if (now === drawn) return;
+    drawn = now;
+    $('[data-rows]').replaceChildren(...list.map(wish => {
         const { item, row, tile, title, facts } = makeRow('button');
         row.type = 'button';
         title.textContent = wish.title;
         facts.textContent = [priceLabel(wish), wish.shop].filter(Boolean).join(' · ');
-        drawTile(tile, wish.id);
+        if (wish.picture) fillTile(tile, wish.picture);
+        else drawTile(tile, wish.id);
         row.addEventListener('click', () => edit(wish, row));
         return item;
     }));
-    $('[data-list]').hidden = false;
+}
+
+async function refresh() {
+    [wishes, pictures] = await Promise.all([file('data/wishlist.json'), file('static/optimized/manifest.json')]);
+    draw();
 }
 
 /* The form. */
@@ -163,7 +178,7 @@ function clear() {
 function edit(wish, row) {
     clear();
     editing = wish.id;
-    fill({ ...wish, price: priceLabel(wish) });
+    fill({ ...wish, price: priceLabel(wish), picture: '' });
     // Already loaded for the list, so it is there at once.
     showPhoto(row.querySelector('img')?.src);
     say(hint, '');
@@ -244,87 +259,82 @@ $('[data-remove]').addEventListener('click', event => {
         event.target.textContent = 'Sure? Remove';
         return;
     }
-    const wish = wishes.find(item => item.id === editing);
-    send({ id: wish.id, title: wish.title, remove: true });
+    send({ id: editing, title: expected().find(item => item.id === editing).title, remove: true });
 });
 
 /* Work in progress. It goes on without this page; the page only watches. */
-async function send(wish) {
-    const buttons = form.querySelectorAll('[type=submit]');
-    for (const button of buttons) button.disabled = true;
-    try {
-        const ticket = Math.random().toString(36).slice(2, 10);
-        const response = await github('/actions/workflows/wish.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { ticket, wish: JSON.stringify(wish) } }) });
-        const run = response.status === 200 ? (await response.json()).workflow_run_id : null;
-        const known = wishes.find(item => item.id === wish.id);
-        const { picture, ...light } = wish;
-        const job = { ticket, run, wish: light, picture, title: wish.title || known?.title || new URL(wish.link).hostname.replace(/^www\./, ''), since: Date.now() };
-        jobs.unshift(job);
-        store.saveJobs();
-        clear();
-        watch(job);
-    } catch (error) {
-        say(hint, error.status === 403 || error.status === 404 ? 'The key may not start workflows. It needs Repository permissions → Actions → Read and write.' : `${error.message} Nothing was saved, try again.`);
-    } finally {
-        for (const button of buttons) button.disabled = false;
-    }
+function send(wish) {
+    const { picture, ...light } = wish;
+    const job = { wish: light, picture, title: wish.title || nameIn(wish.link), since: Date.now() };
+    jobs.unshift(job);
+    clear();
+    draw();
+    watch(job);
+}
+
+// Until the shop has been read: "…/lack-beistelltisch-weiss-30449908/" says enough.
+function nameIn(link) {
+    const { hostname, pathname } = new URL(link);
+    const names = pathname.split('/').filter(part => /[-_]/.test(part) && !/[=%]/.test(part))
+        .map(part => part.replace(/\.\w+$/, '').replace(/[-_]+/g, ' ').replace(/\b[a-z]?\d{4,}\b/gi, '').trim()).filter(part => /[a-z]{3}/i.test(part));
+    return names.length ? names.at(-1)[0].toUpperCase() + names.at(-1).slice(1) : hostname.replace(/^www\./, '');
 }
 
 function finish(job) {
     jobs = jobs.filter(item => item !== job);
     store.saveJobs();
+    draw();
 }
 
 async function watch(job) {
     const { item, row, tile, title, facts } = makeRow('div');
     const status = (text, busy = true) => { facts.textContent = text; row.classList.toggle('busy', busy); };
     const action = (label, act) => {
-        const button = item.querySelector('.wish-row').appendChild(document.createElement('button'));
+        const button = row.appendChild(document.createElement('button'));
         button.type = 'button';
         button.className = 'button button-quiet';
         button.textContent = label;
         button.addEventListener('click', act);
     };
+    const giveBack = message => {
+        status(message, false);
+        if (!job.wish.id) action('Fill in', () => { clear(); fill({ ...job.wish, picture: job.picture }); more.open = true; say(hint, message); item.remove(); form.scrollIntoView({ block: 'start' }); });
+    };
     title.textContent = job.title;
     if (job.picture) fillTile(tile, job.picture);
-    status(job.wish.remove ? 'Removing…' : job.wish.id ? 'Saving…' : 'Reading the shop…');
+    else if (job.wish.id) drawTile(tile, job.wish.id);
+    status(job.wish.id ? 'Publishing…' : 'Reading the shop…');
     $('[data-jobs]').prepend(item);
     try {
+        if (!job.run) {
+            const wish = JSON.stringify({ ...job.wish, picture: job.picture });
+            const response = await github('/actions/workflows/wish.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', return_run_details: true, inputs: { wish } }) });
+            job.run = (await response.json()).workflow_run_id;
+            store.saveJobs();
+            await wait(5);
+        }
         let run;
         for (let tries = 0; run?.status !== 'completed'; tries++) {
-            if (tries > 80) throw new Error('GitHub is taking too long.');
-            await wait(tries ? 2 : 6);
-            if (job.run) run = await json(`/actions/runs/${job.run}`).catch(error => { if (error.status) throw error; });
-            else {
-                run = (await json('/actions/workflows/wish.yml/runs?per_page=20')).workflow_runs.find(other => other.display_title.includes(job.ticket));
-                if (run) job.run = run.id;
-            }
+            if (tries > 200) throw new Error('GitHub is taking too long.');
+            if (tries) await wait(1);
+            // A phone may lose the network for a moment.
+            run = await json(`/actions/runs/${job.run}`).catch(error => { if (error.status) throw error; });
         }
-        const answer = await readAnswer(run);
-        if (answer.ask) {
-            status(answer.ask, false);
-            action('Fill in', () => { clear(); fill({ ...job.wish, picture: job.picture }); more.open = true; say(hint, answer.ask); item.remove(); form.scrollIntoView({ block: 'start' }); });
-            finish(job);
-            return;
+        const [answer] = await Promise.all([readAnswer(run), refresh().catch(() => {})]);
+        if (answer.ask) giveBack(answer.ask);
+        else if (run.conclusion !== 'success') throw new Error('Something broke.');
+        else {
+            // The browser may hold the list for five minutes. Not for the person who has just changed it.
+            fetch('/wishlist', { cache: 'reload' }).catch(() => {});
+            if (answer.title) title.textContent = answer.title;
+            if (answer.id && !job.wish.remove) drawTile(tile, answer.id);
+            status([[answer.facts, answer.trouble].filter(Boolean).join('. '), job.wish.remove ? 'Removed' : 'On the site'].filter(Boolean).join(' · '), false);
+            if (!job.wish.remove) action('See', () => { location.href = '/wishlist'; });
         }
-        if (run.conclusion !== 'success') throw new Error('Something broke.');
-        await loadList();
-        if (answer.title) title.textContent = answer.title;
-        if (answer.id) drawTile(tile, answer.id);
-        const summary = [answer.facts, answer.trouble].filter(Boolean).join('. ');
-        status([summary, 'Publishing…'].filter(Boolean).join(' · '));
-        for (let tries = 0; tries < 40; tries++) {
-            const { workflow_runs: deploys } = await json('/actions/workflows/deploy.yml/runs?per_page=5');
-            if (deploys.some(deploy => deploy.created_at >= run.created_at && deploy.conclusion === 'success')) break;
-            await wait(2);
-        }
-        // The browser may hold the list for five minutes. Not for the person who has just changed it.
-        await fetch('/wishlist', { cache: 'reload' }).catch(() => {});
-        status([summary, job.wish.remove ? 'Removed' : 'On the site'].filter(Boolean).join(' · '), false);
-        if (!job.wish.remove) action('See', () => { location.href = '/wishlist'; });
     } catch (error) {
-        status(`${error.message} `, false);
-        if (job.run) {
+        if (!job.run) giveBack(error.status === 403 || error.status === 404 ? 'The key may not start workflows. It needs Repository permissions → Actions → Read and write.' : `${error.status ? error.message : 'No connection.'} Nothing was saved.`);
+        else {
+            status(`${error.message} `, false);
             const link = facts.appendChild(document.createElement('a'));
             link.href = `https://github.com/${REPOSITORY}/actions/runs/${job.run}`;
             link.textContent = 'Details';
@@ -352,8 +362,10 @@ $('[data-copy]').addEventListener('click', async event => {
 
 function start() {
     $('[data-connect]').hidden = true;
-    form.hidden = $('[data-bookmark]').hidden = false;
-    loadList().catch(error => { if (store.key) say(hint, `${error.message} The list did not load.`); });
+    form.hidden = $('[data-list]').hidden = $('[data-bookmark]').hidden = false;
+    draw();
+    // Offline or GitHub is down: the list from the page stays.
+    refresh().catch(() => {});
 }
 
 clear();
@@ -364,7 +376,7 @@ if (location.hash.length > 1) {
     say(hint, 'Read from the page. Check it and add.');
 }
 if (store.key) {
+    jobs = store.jobs.filter(job => job.run && Date.now() - job.since < 600000);
     start();
-    jobs = store.jobs.filter(job => Date.now() - job.since < 600000);
     [...jobs].reverse().forEach(watch);
 } else askForKey();

@@ -257,7 +257,9 @@ def build_site():
     page('/wishlist', 'Wishlist — Daniel Bilyk', "Things I'd be very happy to get.", content, None, 'wishlist-page',
          '<meta name="robots" content="noindex">')
     bookmark = 'javascript:' + re.sub(r'\s*\n\s*', ' ', (ROOT / 'scripts/wish_bookmarklet.js').read_text().strip())
+    known = {'wishes': wishes, 'pictures': {key: path for key, path in media.items() if re.fullmatch(r'wish-.+-320', key)}}
     content = fill((ROOT / 'src/pages/wishlist-add.html').read_text(), {
+        'KNOWN': json.dumps(known, ensure_ascii=False).replace('<', '\\u003c'),
         'AVATAR': avatar(), 'OPTIONS': kinds('', 'Guess'), 'KEY_URL': escape(WISH_KEY_URL, quote=True), 'BOOKMARK': escape(bookmark)})
     page('/wishlist/add', 'Add a wish — Daniel Bilyk', 'Only of use to Daniel.', content, None, 'wish-add-page',
          f'<meta name="robots" content="noindex"><script src="{asset("wishes.js")}" type="module"></script>')

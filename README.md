@@ -42,7 +42,7 @@ The build produces 18 complete HTML pages, including one URL per project, and co
 
 `/wishlist` is for people who have the link: it is not in the menu or the sitemap and asks search engines to skip it. Reservations stay on mywishlist.online, so that they stay a surprise. The filters are radio buttons and CSS; the page adds no JavaScript.
 
-**Add, change or remove a wish:** [bilyk.me/wishlist/add](https://bilyk.me/wishlist/add). Paste a link; the *Wish* workflow reads the shop's page, makes the picture, commits to `main` and publishes, in about 40 seconds. The page shows the progress and asks if the shop hides something. It is static: a fine-grained GitHub key, kept in the owner's browser, may only start workflows in this repository (Actions: read and write). To take access away, delete the key on GitHub.
+**Add, change or remove a wish:** [bilyk.me/wishlist/add](https://bilyk.me/wishlist/add). Paste a link; the *Wish* workflow reads the shop's page, makes the picture, commits to `main` and publishes. The page shows the progress and asks if the shop hides something. It is static: a fine-grained GitHub key, kept in the owner's browser, may only start workflows in this repository (Actions: read and write). To take access away, delete the key on GitHub.
 
 **From the shop's page:** some shops turn robots away, and others show a robot in the US their dollar prices. The bookmark at the bottom of that page reads the shop in your own browser and opens the form filled in.
 

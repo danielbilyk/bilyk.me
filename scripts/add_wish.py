@@ -18,7 +18,10 @@ import subprocess
 import sys
 import unicodedata
 
-from PIL import Image, ImageOps
+try:
+    from PIL import Image, ImageOps
+except ImportError:  # Only needed for pictures.
+    Image = None
 
 from build import KINDS, ROOT, build_site, price_label
 from html_tools import safe_url
