@@ -116,6 +116,11 @@ if (!navigator.connection?.saveData) {
     }, { once: true });
 }
 
+// The wishlist has a door for its owner. It opens nothing without the key itself.
+for (const door of document.querySelectorAll('[data-owner]')) {
+    try { door.hidden = !(localStorage.getItem('wishlist-key') || document.cookie.includes('wishlist-key=')); } catch { /* A visitor. */ }
+}
+
 // iOS only shows :active feedback on pages that listen for touches.
 document.addEventListener('touchstart', () => {}, { passive: true });
 

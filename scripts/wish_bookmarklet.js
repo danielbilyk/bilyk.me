@@ -25,8 +25,8 @@
     const picture = (image && (image.url || image.contentUrl)) || image || meta('og:image:secure_url', 'og:image', 'twitter:image', 'image');
     const heading = document.querySelector('h1');
     const name = product.name || meta('og:title') || (heading && heading.innerText) || document.title;
-    location.href = 'https://github.com/danielbilyk/bilyk.me/issues/new?' + new URLSearchParams({
-        template: 'wish.yml', title: 'Wish', link: location.href.split('#')[0], name: name.trim().replace(/\s+/g, ' '),
+    location.href = 'https://bilyk.me/wishlist/add#' + new URLSearchParams({
+        link: location.href.split('#')[0], title: name.trim().replace(/\s+/g, ' '),
         price: price ? `${price} ${currency}`.trim() : '', picture: picture ? new URL(picture, location.href).href : ''
     });
 })()

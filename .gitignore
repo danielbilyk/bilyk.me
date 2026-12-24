@@ -9,4 +9,5 @@ __pycache__/
 /dist/
 /static/site/
 /projects/*.html
+/wishlist/*.html
 /tmp/
