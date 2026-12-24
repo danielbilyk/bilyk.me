@@ -1,5 +1,15 @@
 [
   {
+    "id": "dave-the-diver",
+    "title": "DAVE THE DIVER",
+    "kind": "games",
+    "price": 19.99,
+    "currency": "EUR",
+    "shop": "Nintendo",
+    "link": "https://www.nintendo.com/de-de/Spiele/Nintendo-Switch-Download-Software/DAVE-THE-DIVER-2439847.html",
+    "image": "/static/sources/wishlist/dave-the-diver.webp"
+  },
+  {
     "id": "stray",
     "title": "Stray",
     "kind": "games",
