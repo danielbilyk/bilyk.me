@@ -35,22 +35,20 @@ jobs:
           PICTURE: ${{ !fromJSON(inputs.wish).id || fromJSON(inputs.wish).picture != '' }}
         run: |
           set -euo pipefail
-          if [ "$PICTURE" = true ]; then
-            pip install --quiet --disable-pip-version-check --break-system-packages --only-binary :all: 'Pillow>=12.0,<13' &
-          else
-            true &
-          fi
+          TIMEFORMAT='%Rs'
           # Half the time of actions/checkout. The originals of the project pictures stay behind.
-          git clone --quiet --depth 1 --branch "$GITHUB_REF_NAME" --filter=blob:none --no-checkout "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" .
+          time git clone --quiet --depth 1 --branch "$GITHUB_REF_NAME" --filter=blob:none --no-checkout "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" .
           git sparse-checkout set --no-cone '/*' '!/projects/' '!/static/sources/*' /static/sources/wishlist/
-          git checkout --quiet
-          wait $!
+          time git checkout --quiet
+          if [ "$PICTURE" = true ]; then
+            time pip install --quiet --disable-pip-version-check --break-system-packages --no-deps --no-compile --only-binary :all: 'Pillow>=12.0,<13'
+          fi
           export SUMMARY="$RUNNER_TEMP/summary"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           for attempt in 1 2 3 4 5; do
             status=0
-            python3 scripts/add_wish.py || status=$?
+            time python3 scripts/add_wish.py || status=$?
             # Something has to be filled in by hand. The page asks for it.
             if [ "$status" = 2 ]; then exit 0; fi
             [ "$status" = 0 ]
