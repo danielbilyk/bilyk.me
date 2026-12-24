@@ -115,7 +115,7 @@ def main():
             for size in (400, 800):
                 webp(f"project-{project['id']}-{size}", source, size)
         for item in json.loads((ROOT / 'data/wishlist.json').read_text()):
-            for size in (320, 640):
+            for size in (320, 480):
                 tile(f"wish-{item['id']}-{size}", item, size)
         for icon in sorted((ROOT / 'static/contact').iterdir()):
             if icon.suffix in ('.png', '.webp'):

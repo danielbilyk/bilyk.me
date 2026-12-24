@@ -1,9 +1,41 @@
 [
   {
+    "id": "stray",
+    "title": "Stray",
+    "kind": "games",
+    "price": 27.99,
+    "currency": "EUR",
+    "shop": "Nintendo",
+    "link": "https://www.nintendo.com/de-de/Spiele/Nintendo-Switch-Spiele/Stray-2695008.html",
+    "image": "/static/sources/wishlist/stray.webp"
+  },
+  {
+    "id": "metroid-dread",
+    "title": "Metroid Dread",
+    "kind": "games",
+    "price": 59.99,
+    "currency": "EUR",
+    "shop": "Nintendo",
+    "link": "https://www.nintendo.com/de-de/Spiele/Nintendo-Switch-Spiele/Metroid-Dread-1987653.html",
+    "image": "/static/sources/wishlist/metroid-dread.webp"
+  },
+  {
+    "id": "dave-the-diver",
+    "title": "Dave the Diver",
+    "kind": "games",
+    "price": 19.99,
+    "currency": "EUR",
+    "shop": "Nintendo",
+    "link": "https://www.nintendo.com/de-de/Spiele/Nintendo-Switch-Download-Software/DAVE-THE-DIVER-2439847.html",
+    "image": "/static/sources/wishlist/dave-the-diver.webp"
+  },
+  {
     "id": "trmnl",
     "title": "TRMNL (OG) - Sage with Clarity Kit (OG)",
+    "kind": "things",
     "note": "Hackable 7.5\" ePaper display with 4 grayscale refresh and a 3–6 month battery.",
-    "price": "€148.90",
+    "price": 148.9,
+    "currency": "EUR",
     "shop": "TRMNL",
     "link": "https://shop.trmnl.com/products/trmnl",
     "image": "/static/sources/wishlist/trmnl.webp"
@@ -11,7 +43,9 @@
   {
     "id": "timemore-c3s",
     "title": "Зелений Timemore Chestnut C3S PRO hand grinder",
-    "price": "€129",
+    "kind": "things",
+    "price": 129,
+    "currency": "EUR",
     "shop": "Kofio",
     "link": "https://www.kofio.co/coffee-equipment/timemore-chestnut-c3s-pro-hand-grinder-menthol/12711",
     "image": "/static/sources/wishlist/timemore-c3s.jpg"
@@ -19,7 +53,9 @@
   {
     "id": "canon-demi",
     "title": "Canon Demi EE17 Analogue Half-Frame",
-    "price": "€94.63",
+    "kind": "things",
+    "price": 94.63,
+    "currency": "EUR",
     "shop": "eBay",
     "link": "https://www.ebay.de/itm/406810282725",
     "image": "/static/sources/wishlist/canon-demi.jpg",
@@ -28,7 +64,9 @@
   {
     "id": "macintosh-hig",
     "title": "Macintosh Human Interface Guidelines by Apple Computer Inc.",
-    "price": "$135.95",
+    "kind": "things",
+    "price": 135.95,
+    "currency": "USD",
     "shop": "eBay",
     "link": "https://www.ebay.com/itm/188168264860",
     "image": "/static/sources/wishlist/macintosh-hig.jpg",
@@ -37,7 +75,9 @@
   {
     "id": "modal-soul",
     "title": "Nujabes - Modal Soul",
-    "price": "€65",
+    "kind": "vinyl",
+    "price": 65,
+    "currency": "EUR",
     "shop": "Discogs",
     "link": "https://www.discogs.com/sell/list?master_id=299354",
     "image": "/static/sources/wishlist/modal-soul.jpg",
@@ -46,7 +86,9 @@
   {
     "id": "afterclapp",
     "title": "Afterclapp - Capitão De Areia Vinyl",
-    "price": "€80",
+    "kind": "vinyl",
+    "price": 80,
+    "currency": "EUR",
     "shop": "Discogs",
     "link": "https://www.discogs.com/release/12939752-Afterclapp-Capit%C3%A3o-De-Areia-Beiramar",
     "image": "/static/sources/wishlist/afterclapp.jpg"
@@ -54,7 +96,9 @@
   {
     "id": "transa",
     "title": "Caetano Veloso - Transa",
-    "price": "$11.44",
+    "kind": "vinyl",
+    "price": 11.44,
+    "currency": "USD",
     "shop": "Discogs",
     "link": "https://www.discogs.com/release/1026720-Caetano-Veloso-Transa",
     "image": "/static/sources/wishlist/transa.jpg"
@@ -62,7 +106,9 @@
   {
     "id": "volvo-1800",
     "title": "Volvo 1800 ES 1973 Vert foncé 1/18",
-    "price": "€58",
+    "kind": "things",
+    "price": 58,
+    "currency": "EUR",
     "shop": "Norev",
     "link": "https://www.norev.com/products/9801-volvo-1800-es-1973-vert-fonce-1-18",
     "image": "/static/sources/wishlist/volvo-1800.webp"
@@ -70,7 +116,9 @@
   {
     "id": "manicure-set",
     "title": "Манікюрний сет в дорогу",
-    "price": "€34.99",
+    "kind": "things",
+    "price": 34.99,
+    "currency": "EUR",
     "shop": "Galeria",
     "link": "https://www.galeria.de/produkt/zwilling-classic-inox-manikuere-set-classic-inox-5-teilig-4009839426117",
     "image": "/static/sources/wishlist/manicure-set.jpg",
@@ -79,7 +127,9 @@
   {
     "id": "coffee-cupping",
     "title": "Coffee Cupping",
-    "price": "€114",
+    "kind": "experiences",
+    "price": 114,
+    "currency": "EUR",
     "shop": "19grams",
     "link": "https://19grams.coffee/products/sensory-training",
     "image": "/static/sources/wishlist/coffee-cupping.jpg"
@@ -87,13 +137,16 @@
   {
     "id": "grand-prix",
     "title": "Зʼїздити на Гран-Прі Ф1",
+    "kind": "experiences",
     "image": "/static/sources/wishlist/grand-prix.jpg",
     "crop": [60, 0, 870]
   },
   {
     "id": "atp",
     "title": "Accidental Tech Podcast: Yearly Subscription",
-    "price": "€77",
+    "kind": "games",
+    "price": 77,
+    "currency": "EUR",
     "shop": "ATP",
     "link": "https://atp.fm/join",
     "image": "/static/sources/wishlist/atp.png"
@@ -101,8 +154,10 @@
   {
     "id": "halide",
     "title": "Halide Camera App: Lifelong Purchase",
+    "kind": "games",
     "note": "The most powerful camera for iPhone and iPad.",
-    "price": "£69.99",
+    "price": 69.99,
+    "currency": "GBP",
     "shop": "Halide",
     "link": "https://halide.cam/",
     "image": "/static/sources/wishlist/halide.png",
@@ -111,8 +166,10 @@
   {
     "id": "citroen-ds",
     "title": "Citroen DS 1000 Pattes Michelin Altaya 1:43",
+    "kind": "things",
     "note": "This monstrosity.",
-    "price": "€22.70",
+    "price": 22.7,
+    "currency": "EUR",
     "shop": "eBay",
     "link": "https://www.ebay.de/itm/155202800972",
     "image": "/static/sources/wishlist/citroen-ds.jpg",
@@ -121,13 +178,16 @@
   {
     "id": "arctic-monkeys",
     "title": "Побувати на концерті Arctic Monkeys",
+    "kind": "experiences",
     "image": "/static/sources/wishlist/arctic-monkeys.jpg"
   },
   {
     "id": "watch-workshop",
     "title": "Воркшоп зі збирання годинників",
+    "kind": "experiences",
     "note": "Uhrmacher Workshop nahe Berlin",
-    "price": "€299",
+    "price": 299,
+    "currency": "EUR",
     "shop": "Kamira Watches",
     "link": "https://www.kamira-watches.de/i/uhrmacher-workshop",
     "image": "/static/sources/wishlist/watch-workshop.jpg",
@@ -136,7 +196,9 @@
   {
     "id": "circles",
     "title": "Mac Miller - Circles Clear Vinyl Edition",
-    "price": "€41.99",
+    "kind": "vinyl",
+    "price": 41.99,
+    "currency": "EUR",
     "shop": "HHV",
     "link": "https://www.hhv.de/shop/de/records/artikel/mac-miller-circles-clear-vinyl-edition-709681",
     "image": "/static/sources/wishlist/circles.webp"

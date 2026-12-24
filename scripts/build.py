@@ -17,6 +17,19 @@ DIST = ROOT / 'dist'
 SITE_DESCRIPTION = "I like doing things. Here is a collection of some of the things I've done."
 CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
 
+# Wishlist filters. A new kind also needs its line in style.css.
+KINDS = {'things': 'Things', 'vinyl': 'Vinyl', 'games': 'Games & apps', 'experiences': 'Experiences'}
+BUDGET = 50
+SYMBOLS = {'EUR': '€', 'USD': '$', 'GBP': '£', 'UAH': '₴', 'JPY': '¥'}
+ROUGHLY_IN_EUROS = {'EUR': 1, 'USD': .9, 'GBP': 1.15, 'UAH': .02}  # Good enough to tell a small present from a big one.
+
+
+def price_label(wish):
+    if not wish.get('price'):
+        return ''
+    amount = f'{wish["price"]:,.2f}'.removesuffix('.00')
+    return SYMBOLS.get(wish['currency'], wish['currency'] + ' ') + amount
+
 
 def read_json(path):
     return json.loads((ROOT / path).read_text())
@@ -203,24 +216,38 @@ def build_site():
             content = content.replace('<h2 class="vibe-check-header">Vibe check</h2>', f'<h2 class="vibe-check-header">Vibe check <img class="vibe-nails" src="{media["nails-still"]}" data-motion-src="{media["nails"]}" data-motion-hover width="48" height="48" alt="" loading="lazy"></h2>')
         page(path, title, description, content, path, body_class)
 
-    def wish(item, lazy):
-        small, large = media[f'wish-{item["id"]}-320'], media[f'wish-{item["id"]}-640']
+    def is_small(item):
+        return 0 < item.get('price', 0) * ROUGHLY_IN_EUROS.get(item.get('currency'), 1000) < BUDGET
+
+    # Radio buttons and CSS do the filtering, so it works at once and without JavaScript.
+    options = ''.join(f'<label><input type="radio" name="kind" value="{key}"{" checked" if key == "all" else ""}><span>{escape(label)}</span></label>'
+                      for key, label in {'all': 'All', **KINDS}.items())
+    options += f'<label class="wish-budget"><input type="checkbox" name="small"><span>Under €{BUDGET}</span></label>'
+    # CSS cannot count, so the build says which combinations come out empty.
+    nothing = ''.join(f'<li class="wish-nothing" data-kind="{key}" data-small>Nothing under €{BUDGET} here.</li>'
+                      for key in KINDS if not any(item['kind'] == key and is_small(item) for item in wishes))
+
+    def wish(item, place):
+        small, large = media[f'wish-{item["id"]}-320'], media[f'wish-{item["id"]}-480']
         language = ' lang="uk"' if re.search('[а-яіїєґ]', item['title'], re.I) else ''
-        facts = ' · '.join(escape(item[key]) for key in ('price', 'shop') if item.get(key))
-        body = f'''<span class="wish-image"><img src="{small}" srcset="{small} 320w, {large} 640w" sizes="(max-width: 600px) calc(50vw - 24px), 230px" width="320" height="320" alt=""{' loading="lazy"' if lazy else ''} decoding="async"></span>
+        facts = ' · '.join(escape(fact) for fact in (price_label(item), item.get('shop')) if fact)
+        loading = ' fetchpriority="high"' if place < 2 else ' loading="lazy"' if place > 5 else ''
+        group = f' data-kind="{item["kind"]}"' + (' data-small' if is_small(item) else '')
+        body = f'''<span class="wish-image"><img src="{small}" srcset="{small} 320w, {large} 480w" sizes="(max-width: 600px) calc(50vw - 24px), 230px" width="320" height="320" alt=""{loading} decoding="async"></span>
 <span class="wish-title"{language}>{escape(item['title'])}</span>'''
         if facts:
             body += f'\n<span class="wish-facts">{facts}</span>'
         if item.get('note'):
             body += f'\n<span class="wish-note">{escape(item["note"])}</span>'
         if not item.get('link'):
-            return f'<li><div class="wish">{body}</div></li>'
+            return f'<li{group}><div class="wish">{body}</div></li>'
         href = escape(safe_url(item['link']), quote=True)
-        return f'<li><a class="wish" href="{href}" target="_blank" rel="noopener noreferrer">{body}<span class="sr-only"> (opens in a new tab)</span></a></li>'
+        return f'<li{group}><a class="wish" href="{href}" target="_blank" rel="noopener noreferrer">{body}<span class="sr-only"> (opens in a new tab)</span></a></li>'
 
     # For those who have the link: no menu entry, no sitemap, no search engines.
     content = fill((ROOT / 'src/pages/wishlist.html').read_text(), {
-        'AVATAR': avatar(), 'WISHES': '\n'.join(wish(item, index > 5) for index, item in enumerate(wishes))})
+        'AVATAR': avatar(), 'WISHES': '\n'.join(wish(item, index) for index, item in enumerate(wishes)) + nothing,
+        'OPTIONS': options})
     page('/wishlist', 'Wishlist — Daniel Bilyk', "Things I'd be very happy to get.", content, None, 'wishlist-page',
          '<meta name="robots" content="noindex">')
     copy('static/CV-Bilyk-Daniel.pdf')
