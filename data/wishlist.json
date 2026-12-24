@@ -1,0 +1,144 @@
+[
+  {
+    "id": "trmnl",
+    "title": "TRMNL (OG) - Sage with Clarity Kit (OG)",
+    "note": "Hackable 7.5\" ePaper display with 4 grayscale refresh and a 3–6 month battery.",
+    "price": "€148.90",
+    "shop": "TRMNL",
+    "link": "https://shop.trmnl.com/products/trmnl",
+    "image": "/static/sources/wishlist/trmnl.webp"
+  },
+  {
+    "id": "timemore-c3s",
+    "title": "Зелений Timemore Chestnut C3S PRO hand grinder",
+    "price": "€129",
+    "shop": "Kofio",
+    "link": "https://www.kofio.co/coffee-equipment/timemore-chestnut-c3s-pro-hand-grinder-menthol/12711",
+    "image": "/static/sources/wishlist/timemore-c3s.jpg"
+  },
+  {
+    "id": "canon-demi",
+    "title": "Canon Demi EE17 Analogue Half-Frame",
+    "price": "€94.63",
+    "shop": "eBay",
+    "link": "https://www.ebay.de/itm/406810282725",
+    "image": "/static/sources/wishlist/canon-demi.jpg",
+    "mat": ["white", 0.05]
+  },
+  {
+    "id": "macintosh-hig",
+    "title": "Macintosh Human Interface Guidelines by Apple Computer Inc.",
+    "price": "$135.95",
+    "shop": "eBay",
+    "link": "https://www.ebay.com/itm/188168264860",
+    "image": "/static/sources/wishlist/macintosh-hig.jpg",
+    "mat": ["white", 0.09]
+  },
+  {
+    "id": "modal-soul",
+    "title": "Nujabes - Modal Soul",
+    "price": "€65",
+    "shop": "Discogs",
+    "link": "https://www.discogs.com/sell/list?master_id=299354",
+    "image": "/static/sources/wishlist/modal-soul.jpg",
+    "crop": [97, 0, 797]
+  },
+  {
+    "id": "afterclapp",
+    "title": "Afterclapp - Capitão De Areia Vinyl",
+    "price": "€80",
+    "shop": "Discogs",
+    "link": "https://www.discogs.com/release/12939752-Afterclapp-Capit%C3%A3o-De-Areia-Beiramar",
+    "image": "/static/sources/wishlist/afterclapp.jpg"
+  },
+  {
+    "id": "transa",
+    "title": "Caetano Veloso - Transa",
+    "price": "$11.44",
+    "shop": "Discogs",
+    "link": "https://www.discogs.com/release/1026720-Caetano-Veloso-Transa",
+    "image": "/static/sources/wishlist/transa.jpg"
+  },
+  {
+    "id": "volvo-1800",
+    "title": "Volvo 1800 ES 1973 Vert foncé 1/18",
+    "price": "€58",
+    "shop": "Norev",
+    "link": "https://www.norev.com/products/9801-volvo-1800-es-1973-vert-fonce-1-18",
+    "image": "/static/sources/wishlist/volvo-1800.webp"
+  },
+  {
+    "id": "manicure-set",
+    "title": "Манікюрний сет в дорогу",
+    "price": "€34.99",
+    "shop": "Galeria",
+    "link": "https://www.galeria.de/produkt/zwilling-classic-inox-manikuere-set-classic-inox-5-teilig-4009839426117",
+    "image": "/static/sources/wishlist/manicure-set.jpg",
+    "crop": [0, 150, 695]
+  },
+  {
+    "id": "coffee-cupping",
+    "title": "Coffee Cupping",
+    "price": "€114",
+    "shop": "19grams",
+    "link": "https://19grams.coffee/products/sensory-training",
+    "image": "/static/sources/wishlist/coffee-cupping.jpg"
+  },
+  {
+    "id": "grand-prix",
+    "title": "Зʼїздити на Гран-Прі Ф1",
+    "image": "/static/sources/wishlist/grand-prix.jpg",
+    "crop": [60, 0, 870]
+  },
+  {
+    "id": "atp",
+    "title": "Accidental Tech Podcast: Yearly Subscription",
+    "price": "€77",
+    "shop": "ATP",
+    "link": "https://atp.fm/join",
+    "image": "/static/sources/wishlist/atp.png"
+  },
+  {
+    "id": "halide",
+    "title": "Halide Camera App: Lifelong Purchase",
+    "note": "The most powerful camera for iPhone and iPad.",
+    "price": "£69.99",
+    "shop": "Halide",
+    "link": "https://halide.cam/",
+    "image": "/static/sources/wishlist/halide.png",
+    "mat": ["black", 0]
+  },
+  {
+    "id": "citroen-ds",
+    "title": "Citroen DS 1000 Pattes Michelin Altaya 1:43",
+    "note": "This monstrosity.",
+    "price": "€22.70",
+    "shop": "eBay",
+    "link": "https://www.ebay.de/itm/155202800972",
+    "image": "/static/sources/wishlist/citroen-ds.jpg",
+    "mat": ["white", 0.09]
+  },
+  {
+    "id": "arctic-monkeys",
+    "title": "Побувати на концерті Arctic Monkeys",
+    "image": "/static/sources/wishlist/arctic-monkeys.jpg"
+  },
+  {
+    "id": "watch-workshop",
+    "title": "Воркшоп зі збирання годинників",
+    "note": "Uhrmacher Workshop nahe Berlin",
+    "price": "€299",
+    "shop": "Kamira Watches",
+    "link": "https://www.kamira-watches.de/i/uhrmacher-workshop",
+    "image": "/static/sources/wishlist/watch-workshop.jpg",
+    "crop": [150, 0, 800]
+  },
+  {
+    "id": "circles",
+    "title": "Mac Miller - Circles Clear Vinyl Edition",
+    "price": "€41.99",
+    "shop": "HHV",
+    "link": "https://www.hhv.de/shop/de/records/artikel/mac-miller-circles-clear-vinyl-edition-709681",
+    "image": "/static/sources/wishlist/circles.webp"
+  }
+]

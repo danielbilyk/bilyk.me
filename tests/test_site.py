@@ -59,6 +59,18 @@ class StaticSiteTests(unittest.TestCase):
         self.assertTrue(all(attrs.get('src') for attrs in scripts))
         self.assertFalse(any(key.startswith('on') or key == 'style' for _, attrs, _ in page.elements for key in attrs))
 
+    def test_wishlist_is_complete_and_unlisted(self):
+        html = (ROOT/'dist/wishlist.html').read_text()
+        page = Page(html)
+        links = {attrs.get('href') for tag, attrs, _ in page.elements if tag == 'a'}
+        for wish in json.loads((ROOT/'data/wishlist.json').read_text()):
+            self.assertIn(wish['title'], unescape(html))
+            if wish.get('link'): self.assertIn(wish['link'], links)
+        self.assertIn('<meta name="robots" content="noindex">', html)
+        for file in self.manifest['files']:
+            if file != 'wishlist.html' and file.endswith(('.html', '.xml')):
+                self.assertNotIn('/wishlist', (ROOT/'dist'/file).read_text(), file)
+
     def test_public_output_excludes_private_files(self):
         files = self.manifest['files']
         for file in files:

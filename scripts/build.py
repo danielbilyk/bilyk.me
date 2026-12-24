@@ -64,6 +64,7 @@ def build_site():
     media = read_json('static/optimized/manifest.json')
     projects = read_json('projects.json')
     cv = read_json('data/cv.json')
+    wishes = read_json('data/wishlist.json')
     ids = [p['id'] for p in projects]
     if len(set(ids)) != len(ids) or any(not re.fullmatch('[a-z0-9]+(?:-[a-z0-9]+)*', key) for key in ids):
         raise ValueError('Project IDs must be unique URL slugs.')
@@ -152,13 +153,13 @@ def build_site():
     project_script = asset('projects.js')
     project_source = (ROOT / 'src/pages/projects.html').read_text()
 
-    def page(path, title, description, content, active, body_class='', extra_script=''):
+    def page(path, title, description, content, active, body_class='', extra_head=''):
         nav = []
         for href, label in [('/', 'Home'), ('/projects', 'Projects'), ('/work', 'Work'), ('/say-hi', 'Connect')]:
             current = ' aria-current="page"' if href == active else ''
             nav.append(f'<a class="nav-link" href="{href}"{current}>{label}</a>')
         values = {**common, 'TITLE': escape(title, quote=True), 'DESCRIPTION': escape(description, quote=True),
-                  'PATH': path, 'PAGE_SCRIPT': extra_script, 'BODY_CLASS': body_class,
+                  'PATH': path, 'PAGE_HEAD': extra_head, 'BODY_CLASS': body_class,
                   'NAVIGATION': '\n'.join(nav), 'CONTENT': content, 'FOOTER': footer}
         html = fill(layout, values)
         filename = 'index.html' if path == '/' else path.strip('/') + '.html'
@@ -201,6 +202,27 @@ def build_site():
         if name == 'say-hi':
             content = content.replace('<h2 class="vibe-check-header">Vibe check</h2>', f'<h2 class="vibe-check-header">Vibe check <img class="vibe-nails" src="{media["nails-still"]}" data-motion-src="{media["nails"]}" data-motion-hover width="48" height="48" alt="" loading="lazy"></h2>')
         page(path, title, description, content, path, body_class)
+
+    def wish(item, lazy):
+        small, large = media[f'wish-{item["id"]}-320'], media[f'wish-{item["id"]}-640']
+        language = ' lang="uk"' if re.search('[а-яіїєґ]', item['title'], re.I) else ''
+        facts = ' · '.join(escape(item[key]) for key in ('price', 'shop') if item.get(key))
+        body = f'''<span class="wish-image"><img src="{small}" srcset="{small} 320w, {large} 640w" sizes="(max-width: 600px) calc(50vw - 24px), 230px" width="320" height="320" alt=""{' loading="lazy"' if lazy else ''} decoding="async"></span>
+<span class="wish-title"{language}>{escape(item['title'])}</span>'''
+        if facts:
+            body += f'\n<span class="wish-facts">{facts}</span>'
+        if item.get('note'):
+            body += f'\n<span class="wish-note">{escape(item["note"])}</span>'
+        if not item.get('link'):
+            return f'<li><div class="wish">{body}</div></li>'
+        href = escape(safe_url(item['link']), quote=True)
+        return f'<li><a class="wish" href="{href}" target="_blank" rel="noopener noreferrer">{body}<span class="sr-only"> (opens in a new tab)</span></a></li>'
+
+    # For those who have the link: no menu entry, no sitemap, no search engines.
+    content = fill((ROOT / 'src/pages/wishlist.html').read_text(), {
+        'AVATAR': avatar(), 'WISHES': '\n'.join(wish(item, index > 5) for index, item in enumerate(wishes))})
+    page('/wishlist', 'Wishlist — Daniel Bilyk', "Things I'd be very happy to get.", content, None, 'wishlist-page',
+         '<meta name="robots" content="noindex">')
     copy('static/CV-Bilyk-Daniel.pdf')
     copy('.htaccess')
     write('404.html', '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Page not found — Daniel Bilyk</title><link rel="stylesheet" href="' + common['STYLESHEET'] + '"><main class="container"><h1>Nothing here. Yet.</h1><p>Even the dinosaur couldn’t find this page.</p><p><a href="/">Back home</a></p></main></html>')
@@ -217,7 +239,7 @@ def build_site():
         if path.is_relative_to(DIST.resolve()) and path.is_file():
             path.unlink()
     old_manifest.write_text(json.dumps({'files': sorted(files), 'cv_source_sha256': cv_hash}, indent=2) + '\n')
-    return len(paths), len(files)
+    return len(paths) + 1, len(files)
 
 
 if __name__ == '__main__':

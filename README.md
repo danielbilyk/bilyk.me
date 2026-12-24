@@ -21,6 +21,7 @@ Python 3.10 or newer is required. Ordinary page/CSS/JS edits need only the stand
 | Footer and skater | `src/partials/footer.html` |
 | Project titles, stories, links | `projects.json` |
 | CV introduction, experience, education, skills | `data/cv.json` |
+| Wishlist (`/wishlist`, unlisted) | `data/wishlist.json` |
 | Local dinosaur quotes | `data/quotes.json` |
 | Styles | `style.css` |
 | General interactions and media | `script.js` |
@@ -35,7 +36,7 @@ python3 scripts/build.py
 python3 -m unittest discover -s tests -v
 ```
 
-The build produces 16 complete HTML pages, including one URL per project, and copies only an explicit allowlist of public files. JavaScript enhances links into an inline article or a native mobile dialog; the routes and descriptions also work without JavaScript. Rich text is sanitized at build time with a small allowlist. Remote quotes are never fetched or interpreted as HTML by a visitor's browser.
+The build produces 17 complete HTML pages, including one URL per project, and copies only an explicit allowlist of public files. JavaScript enhances links into an inline article or a native mobile dialog; the routes and descriptions also work without JavaScript. Rich text is sanitized at build time with a small allowlist. Remote quotes are never fetched or interpreted as HTML by a visitor's browser.
 
 ## Media and PDF authoring
 
@@ -52,6 +53,8 @@ python3 scripts/build.py
 ```
 
 On other platforms install `ffmpeg` and `cwebp` through the platform package manager. Original media remain available under `static/`, `projects/` and `static/sources/`; the optimized, content-hashed files and their mapping are under `static/optimized/`.
+
+To add a wish, put its picture in `static/sources/wishlist/`, add an entry to `data/wishlist.json` and run `prepare_media.py wish`. `/wishlist` is for people who have the link: it is not in the menu or the sitemap and asks search engines to skip it. Reservations stay on mywishlist.online, so that they stay a surprise.
 
 `data/cv.json` feeds both Work and the PDF. A source hash in `data/cv-pdf.json` makes a stale PDF a build error. After changing CV data, rebuild the PDF and visually check both pages before publishing. Quote provenance is recorded in `data/quotes-source.json`; update the snapshot deliberately and keep attribution.
 
