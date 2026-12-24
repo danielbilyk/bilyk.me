@@ -23,7 +23,7 @@ concurrency:
 jobs:
   wish:
     if: github.actor == github.repository_owner
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Save the wish
