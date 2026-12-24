@@ -20,16 +20,6 @@
     "image": "/static/sources/wishlist/metroid-dread.webp"
   },
   {
-    "id": "dave-the-diver",
-    "title": "Dave the Diver",
-    "kind": "games",
-    "price": 19.99,
-    "currency": "EUR",
-    "shop": "Nintendo",
-    "link": "https://www.nintendo.com/de-de/Spiele/Nintendo-Switch-Download-Software/DAVE-THE-DIVER-2439847.html",
-    "image": "/static/sources/wishlist/dave-the-diver.webp"
-  },
-  {
     "id": "trmnl",
     "title": "TRMNL (OG) - Sage with Clarity Kit (OG)",
     "kind": "things",
