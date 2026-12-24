@@ -41,7 +41,7 @@ for file in $config; do
     done < <(sed -nE 's/^[[:space:]]*DocumentRoot[[:space:]]+"?([^"]+[^"[:space:]])"?[[:space:]]*$/\1/Ip' "$file")
 done
 [ -n "$site" ] || stop "None of the folders in $config has wishlist/version.txt. Is the last version of the site deployed? Nothing has been changed."
-if ! systemctl is-active --quiet $NAME && ss -ltnH 'sport = :8127' | grep -q .; then
+if ! systemctl is-active --quiet $NAME && python3 -c 'import socket, sys; sys.exit(socket.socket().connect_ex(("127.0.0.1", 8127)))'; then
     stop "Something else is using port 8127. Nothing has been changed."
 fi
 step "The site is in $site"
@@ -119,8 +119,8 @@ if ! apache2ctl -M 2>/dev/null | grep -q proxy_http_module; then
     step "Switching on mod_proxy"
     a2enmod -q proxy proxy_http
     apache2ctl configtest 2>/dev/null || { a2dismod -q proxy_http proxy; stop "Apache does not accept mod_proxy; switched it off again."; }
-    systemctl reload apache2
 fi
+systemctl reload apache2
 
 systemctl daemon-reload
 systemctl enable --quiet $NAME.service $NAME.path
