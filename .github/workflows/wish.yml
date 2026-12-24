@@ -1,0 +1,66 @@
+# bilyk.me/wishlist/add opens an issue form. Its owner's answers become a commit, and the site is published.
+# If the shop hides something, the reply says what to fill in: edit the issue and this runs again.
+name: Wish
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: wish-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  add:
+    if: >-
+      github.event.issue.user.login == github.repository_owner && github.event.sender.login == github.repository_owner
+      && github.event.issue.state == 'open' && contains(github.event.issue.body, '### Link')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number }}
+      ISSUE_BODY: ${{ github.event.issue.body }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Add the wish
+        run: |
+          set -euo pipefail
+          reply="$RUNNER_TEMP/reply.md"
+          trap 'gh issue comment "$ISSUE" --body "Something broke: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"' ERR
+          pip install --quiet --disable-pip-version-check 'Pillow>=12.0,<13'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3 4 5; do
+            status=0
+            python3 scripts/add_wish.py > "$reply" || status=$?
+            if [ "$status" = 2 ]; then
+              printf '\n\nEdit the issue and save: I will try again.\n' >> "$reply"
+              gh issue comment "$ISSUE" --body-file "$reply"
+              exit 0
+            fi
+            [ "$status" = 0 ]
+            python3 -m unittest discover -s tests
+            git add -A
+            git diff --cached --quiet && break
+            { echo "Wishlist: $(head -1 "$reply")"; printf '\nFrom issue #%s.\n' "$ISSUE"; } | git commit --quiet -F -
+            # Another wish may have landed meanwhile: start again on top of it.
+            git push --quiet origin HEAD:main && break
+            [ "$attempt" != 5 ]
+            git fetch --quiet origin main
+            git reset --quiet --hard origin/main
+          done
+          # A push made with this token does not start other workflows by itself.
+          gh workflow run deploy.yml --ref main
+          printf '\nOn https://bilyk.me/wishlist in about half a minute.\n' >> "$reply"
+          gh issue comment "$ISSUE" --body-file "$reply"
+          gh issue close "$ISSUE"
