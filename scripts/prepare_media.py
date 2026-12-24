@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from PIL import Image, ImageSequence
+from PIL import Image, ImageOps, ImageSequence
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'static' / 'optimized'
@@ -71,6 +71,25 @@ def main():
                                loop=0, lossless=drawing, quality=100 if drawing else 82, method=6)
             save(key, 'webp', encode)
 
+        def tile(key, item, size):
+            # Wishlist pictures come in every shape. Each becomes a square: cut from the middle, from
+            # "crop" [left, top, side], or shown whole on a "mat" [colour, margin as a share of the side].
+            def encode(target):
+                with Image.open(ROOT / item['image'].lstrip('/')) as original:
+                    picture = original.convert('RGB')
+                if 'crop' in item:
+                    left, top, side = item['crop']
+                    picture = picture.crop((left, top, left + side, top + side))
+                if 'mat' in item:
+                    colour, margin = item['mat']
+                    if colour == 'white':  # Studio white is rarely quite white: lift it, or its edge shows on the mat.
+                        picture = picture.point([min(255, round(value * 255 / 244)) for value in range(256)] * 3)
+                    inside = round(size * (1 - 2 * margin))
+                    picture = ImageOps.pad(ImageOps.contain(picture, (inside, inside)), (inside, inside), color=colour)
+                    picture = ImageOps.expand(picture, (size - inside) // 2, colour)
+                ImageOps.fit(picture, (size, size), Image.Resampling.LANCZOS).save(target, 'WEBP', quality=82, method=6)
+            save(key, 'webp', encode)
+
         def video(key, source, width):
             save(key, 'mp4', ['ffmpeg', '-v', 'error', '-i', str(ROOT / source), '-an', '-vf', f'scale={width}:-2', '-c:v', 'libx264', '-crf', '26', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-y'])
 
@@ -95,6 +114,9 @@ def main():
                 source = 'static/sources/transponster.png'
             for size in (400, 800):
                 webp(f"project-{project['id']}-{size}", source, size)
+        for item in json.loads((ROOT / 'data/wishlist.json').read_text()):
+            for size in (320, 480):
+                tile(f"wish-{item['id']}-{size}", item, size)
         for icon in sorted((ROOT / 'static/contact').iterdir()):
             if icon.suffix in ('.png', '.webp'):
                 poster(f'icon-{icon.stem}', icon.relative_to(ROOT), 84)

@@ -21,6 +21,7 @@ Python 3.10 or newer is required. Ordinary page/CSS/JS edits need only the stand
 | Footer and skater | `src/partials/footer.html` |
 | Project titles, stories, links | `projects.json` |
 | CV introduction, experience, education, skills | `data/cv.json` |
+| Wishlist (`/wishlist`, unlisted) | `data/wishlist.json` |
 | Local dinosaur quotes | `data/quotes.json` |
 | Styles | `style.css` |
 | General interactions and media | `script.js` |
@@ -35,7 +36,27 @@ python3 scripts/build.py
 python3 -m unittest discover -s tests -v
 ```
 
-The build produces 16 complete HTML pages, including one URL per project, and copies only an explicit allowlist of public files. JavaScript enhances links into an inline article or a native mobile dialog; the routes and descriptions also work without JavaScript. Rich text is sanitized at build time with a small allowlist. Remote quotes are never fetched or interpreted as HTML by a visitor's browser.
+The build produces 17 complete HTML pages, including one URL per project, and copies only an explicit allowlist of public files. JavaScript enhances links into an inline article or a native mobile dialog; the routes and descriptions also work without JavaScript. Rich text is sanitized at build time with a small allowlist. Remote quotes are never fetched or interpreted as HTML by a visitor's browser.
+
+## Wishlist
+
+`/wishlist` is for people who have the link: it is not in the menu or the sitemap and asks search engines to skip it. Reservations stay on mywishlist.online, so that they stay a surprise. The filters are radio buttons and CSS; the page adds no JavaScript.
+
+**Add a wish:** open [bilyk.me/wishlist/add](https://bilyk.me/wishlist/add), paste a link, submit. It leads to an issue form, so GitHub is the login. The *Wish* workflow reads the shop's page, makes the picture, commits to `main` and publishes; only the repository owner's issues count. If something is missing, the reply says what: edit the issue and it tries again. The same link again updates the wish.
+
+**From the shop's page:** eBay, Discogs and some others turn robots away, and others show a robot in the US their dollar prices. This bookmark reads the page in your own browser and opens the form filled in. On an iPhone: bookmark any page, then edit the bookmark and replace its address with this.
+
+```
+javascript:(() => { const nodes = []; const walk = node => { if (Array.isArray(node)) node.forEach(walk); else if (node && typeof node === 'object') { nodes.push(node); walk(node['@graph']); walk(node.mainEntity); } }; for (const script of document.querySelectorAll('script[type="application/ld+json"]')) { try { walk(JSON.parse(script.textContent)); } catch (error) {} } const first = value => Array.isArray(value) ? value[0] : value; const meta = (...names) => { for (const name of names) { const tag = document.querySelector(['property', 'name', 'itemprop'].map(key => `[${key}="${name}"]`).join()); const value = tag && (tag.content || tag.getAttribute('src') || tag.href); if (value) return value.trim(); } return ''; }; const product = nodes.find(node => node.name && /Product|VideoGame|Book|Music|Event|Course|Application/.test(node['@type'])) || {}; const offer = first(product.offers) || first((first(product.hasVariant) || {}).offers) || {}; const terms = first(offer.priceSpecification) || {}; const price = offer.price || offer.lowPrice || terms.price || meta('product:price:amount', 'og:price:amount', 'price'); const currency = offer.priceCurrency || terms.priceCurrency || meta('product:price:currency', 'og:price:currency', 'priceCurrency'); const image = first(product.image); const picture = (image && (image.url || image.contentUrl)) || image || meta('og:image:secure_url', 'og:image', 'twitter:image', 'image'); const heading = document.querySelector('h1'); const name = product.name || meta('og:title') || (heading && heading.innerText) || document.title; location.href = 'https://github.com/danielbilyk/bilyk.me/issues/new?' + new URLSearchParams({ template: 'wish.yml', title: 'Wish', link: location.href.split('#')[0], name: name.trim().replace(/\s+/g, ' '), price: price ? `${price} ${currency}`.trim() : '', picture: picture ? new URL(picture, location.href).href : '' }); })()
+```
+
+**By hand:** `python3 scripts/add_wish.py <link>` (`--help` for the rest; needs Pillow). To change how a picture is cut, set `crop` or `mat` in `data/wishlist.json` and run `prepare_media.py wish-<id>-`.
+
+| File | What it does |
+| --- | --- |
+| `scripts/wish_parser.py` | Shop page → title, price, picture. JSON-LD, then microdata, then social tags; standard library only |
+| `scripts/add_wish.py` | Fills the gaps in a wish, frames the picture, writes `data/wishlist.json` |
+| `scripts/wish_bookmarklet.js` | The bookmark above, readable. A test keeps the two the same |
 
 ## Media and PDF authoring
 
