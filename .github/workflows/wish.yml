@@ -42,7 +42,8 @@ jobs:
       # Changing words and prices needs no pictures.
       - name: Get Pillow
         if: ${{ !fromJSON(inputs.wish).id || fromJSON(inputs.wish).picture }}
-        run: pip install --quiet --disable-pip-version-check --break-system-packages --only-binary :all: 'Pillow>=12.0,<13'
+        run: >
+          pip install --quiet --disable-pip-version-check --break-system-packages --only-binary :all: 'Pillow>=12.0,<13'
 
       - name: Save the wish
         id: save
