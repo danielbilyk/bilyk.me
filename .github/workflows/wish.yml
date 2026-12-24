@@ -1,6 +1,7 @@
 # bilyk.me/wishlist/add starts this with a wish. It becomes a commit, and the site is published.
-# The page reads the answer from the run's annotation. Everything here is about being quick: one light machine,
-# only the files the build needs, and publishing in the same run instead of queueing for another.
+# The page reads the answer from the run's annotation. Everything here is about being quick:
+# only the files the build needs, and publishing in the same run instead of queueing for another machine.
+# ubuntu-slim starts sooner, but its network stalls: 34 and 66 seconds in two runs out of nine.
 name: Wish
 
 on:
