@@ -35,8 +35,10 @@ class Missing(Exception):
 def read_issue(body):
     """GitHub renders a form as '### Label', blank line, answer."""
     parts = re.split(r'^### (.+)$', body.replace('\r\n', '\n'), flags=re.M)[1:]
-    answers = {label.strip().lower(): '' if text.strip() == '_No response_' else text.strip() for label, text in zip(parts[::2], parts[1::2])}
-    picture = re.search(r'https?://[^\s"\')>]+', answers.get('picture', ''))
+    texts = {label.strip().lower(): '' if text.strip().startswith('_No response_') else text.strip() for label, text in zip(parts[::2], parts[1::2])}
+    # Everything but the picture is a single line. Apps like to sign an issue at the end.
+    answers = {label: text.split('\n')[0].strip() for label, text in texts.items()}
+    picture = re.search(r'https?://[^\s"\')>]+', texts.get('picture', ''))
     kinds = {label.lower(): key for key, label in KINDS.items()}
     return {'link': answers.get('link', ''), 'title': answers.get('title', ''), 'price': answers.get('price', ''),
             'picture': picture[0] if picture else '', 'note': answers.get('note', ''), 'kind': kinds.get(answers.get('kind', '').lower(), '')}

@@ -114,6 +114,11 @@ class AddTests(unittest.TestCase):
         self.assertTrue(updated); self.assertEqual(len(self.wishes()), count)
         self.assertEqual({key: self.wishes()[0][key] for key in ('title', 'price', 'note', 'kind')}, {'title': 'Лампа', 'price': 30, 'note': 'Bigger one', 'kind': 'experiences'})
 
+    def test_a_signature_under_the_form_is_not_an_answer(self):
+        signature = '\n\n\n---\n_Sent from [an app](https://app.example)_'
+        self.assertEqual(add_wish.read_issue('### Picture\n\n_No response_\n\n### Note\n\n_No response_' + signature), dict.fromkeys(('link', 'title', 'price', 'picture', 'note', 'kind'), ''))
+        self.assertEqual(add_wish.read_issue('### Note\n\nThis monstrosity.' + signature)['note'], 'This monstrosity.')
+
     def test_a_blocked_shop_asks_and_changes_nothing(self):
         before = self.wishes()
         with mock.patch.object(add_wish, 'read_shop', side_effect=wish_parser.Blocked('answered 403')), self.assertRaisesRegex(add_wish.Missing, r'answered 403.*Title and Picture'):
