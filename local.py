@@ -18,7 +18,7 @@ last_signature = None
 
 
 def source_signature():
-    sources = [ROOT/'style.css', ROOT/'script.js', ROOT/'projects.js', ROOT/'wishes.js', ROOT/'scripts/wish_bookmarklet.js', ROOT/'projects.json', ROOT/'.htaccess', ROOT/'static/CV-Bilyk-Daniel.pdf']
+    sources = [ROOT/'style.css', ROOT/'script.js', ROOT/'projects.js', ROOT/'wishes.js', ROOT/'wish-edit.js', ROOT/'scripts/wish_bookmarklet.js', ROOT/'projects.json', ROOT/'.htaccess', ROOT/'static/CV-Bilyk-Daniel.pdf']
     sources += list((ROOT/'src').rglob('*.html')) + list((ROOT/'data').glob('*.json'))
     sources += list((ROOT/'scripts').glob('*.py')) + [ROOT/'static/optimized/manifest.json']
     return tuple((str(p), p.stat().st_mtime_ns, p.stat().st_size) for p in sorted(sources))

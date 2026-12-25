@@ -9,7 +9,6 @@ bilyk.me/wishlist/add sends the same fields as JSON, in WISH, plus "id" to chang
 """
 import argparse
 import base64
-import io
 import json
 import os
 from pathlib import Path
@@ -19,7 +18,8 @@ import sys
 import unicodedata
 
 try:
-    from PIL import Image, ImageOps
+    from PIL import Image
+    from wish_pictures import NotAPicture, decode, framing
 except ImportError:  # Only needed for pictures.
     Image = None
 
@@ -62,30 +62,9 @@ def open_picture(address):
     else:
         data = (ROOT / address).read_bytes()
     try:
-        picture = ImageOps.exif_transpose(Image.open(io.BytesIO(data)))
-        if 'A' in picture.getbands() or 'transparency' in picture.info:
-            picture = Image.alpha_composite(Image.new('RGBA', picture.size, 'white'), picture.convert('RGBA'))
-        return picture.convert('RGB')
-    except (OSError, ValueError, Image.DecompressionBombError):
-        raise Blocked('is not a picture I can open') from None
-
-
-def framing(picture):
-    """Decide what the square tile shows, the way a person would: products whole, photographs cropped."""
-    width, height = picture.size
-    small = picture.resize((64, 64))
-    edge = [small.getpixel((x, y)) for x in range(64) for y in range(64) if x in (0, 63) or y in (0, 63)]
-    white = sum(min(pixel) > 238 for pixel in edge) / len(edge)
-    black = sum(max(pixel) < 24 for pixel in edge) / len(edge)
-    ratio = width / height
-    if .9 <= ratio <= 1.12:
-        return {}
-    if black > .85:
-        return {'mat': ['black', 0]}
-    if white > .85:
-        return {'mat': ['white', .05]}
-    # Covers and boxes carry a title at the top, so tall pictures stay whole.
-    return {'mat': ['white', .09]} if ratio < 1 else {}
+        return decode(data)
+    except NotAPicture as error:
+        raise Blocked(str(error)) from None
 
 
 def add(fields):

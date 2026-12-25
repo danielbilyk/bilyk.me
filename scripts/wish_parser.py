@@ -5,8 +5,10 @@ social-media tags. Whatever is still missing after that is asked for, never inve
 """
 from html import unescape
 from html.parser import HTMLParser
+import ipaddress
 import json
 import re
+import socket
 import time
 import urllib.error
 import urllib.request
@@ -27,23 +29,46 @@ KINDS_BY_WORD = [
 ]
 
 
+TIMEOUT, PAUSE = 20, 4  # Seconds to wait for a shop, and before asking it again.
+
+
 class Blocked(Exception):
     """The shop would not show its page to a robot."""
 
 
+def check_address(url):
+    """Only the public internet: a link must not reach into the network this runs in."""
+    parts = urlsplit(url)
+    if parts.scheme not in ('http', 'https') or not parts.hostname:
+        raise Blocked('is not a web address')
+    if urllib.request.getproxies():  # Behind a proxy names are its business.
+        return
+    for *_, address in socket.getaddrinfo(parts.hostname, parts.port or 443, type=socket.SOCK_STREAM):
+        if not ipaddress.ip_address(address[0].split('%')[0]).is_global:
+            raise Blocked('is not on the public internet')
+
+
+class Redirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, request, response, code, message, headers, url):
+        check_address(url)
+        return super().redirect_request(request, response, code, message, headers, url)
+
+
+opener = urllib.request.build_opener(Redirects)
+
+
 def fetch(url, accept='text/html,*/*;q=0.5', limit=15_000_000, again=True):
-    if urlsplit(url).scheme not in ('http', 'https'):
-        raise Blocked('not a web address')
-    # Shops guess the country from the address, and this runs in the US. Shopify ones take a hint.
+    # Shops guess the country from the address. Shopify ones take a hint.
     request = urllib.request.Request(quote(url, safe="%/:=&?~#+!$,;'@()*[]"), headers={
         'User-Agent': 'Mozilla/5.0 (compatible; wishlist-parser/1.0)', 'Accept': accept,
         'Accept-Language': 'en,de;q=0.8,uk;q=0.7', 'Cookie': 'localization=DE; cart_currency=EUR'})
     try:
-        with urllib.request.urlopen(request, timeout=20) as response:
+        check_address(url)
+        with opener.open(request, timeout=TIMEOUT) as response:
             return response.read(limit), response.headers.get_content_charset() or 'utf-8', response.url
     except urllib.error.HTTPError as error:
         if again and error.code in (403, 429, 500, 502, 503):  # eBay says no at random. Ask once more, then take it.
-            time.sleep(4)
+            time.sleep(PAUSE)
             return fetch(url, accept, limit, again=False)
         raise Blocked(f'answered {error.code}') from None
     except (OSError, ValueError) as error:

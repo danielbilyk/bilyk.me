@@ -44,6 +44,18 @@ The build produces 18 complete HTML pages, including one URL per project, and co
 
 **Add, change or remove a wish:** [bilyk.me/wishlist/add](https://bilyk.me/wishlist/add). Paste a link; the *Wish* workflow reads the shop's page, makes the picture, commits to `main` and publishes. The page shows the progress and asks if the shop hides something. It is static: a fine-grained GitHub key, kept in the owner's browser, may only start workflows in this repository (Actions: read and write). To take access away, delete the key on GitHub.
 
+That is how it works while the living wishlist, below, is not running.
+
+### The living wishlist
+
+`scripts/wish_server.py` is a small service (standard library and Pillow) next to Apache. While it runs, `.htaccess` sends `/wishlist` to it: wishes appear on the site the moment they are saved, the owner signs in with a password, and guests reserve presents without an account. The owner sees no reservations while signed in. When the service is not running, Apache serves the static page from the last build.
+
+**Install, repair or update by hand** on the server, as root: `scripts/install_wishlist.sh`. It checks everything first and stops if something is not as expected. `password` sets a new password and signs everybody out; `remove` goes back to the static page and keeps the wishes. Each deploy restarts the service with the new code.
+
+**The data** is in `/var/lib/bilyk-wishlist`, with a copy of the list per day in `history/`. The list follows `data/wishlist.json` until the first change made through the service; after that the file is only the starting point. `/wishlist/list.json` is the current list, without reservations.
+
+**Locally:** `WISHLIST_STATE=/tmp/wishes python3 scripts/wish_server.py password`, then the same without `password`.
+
 **From the shop's page:** some shops turn robots away, and others show a robot in the US their dollar prices. The bookmark at the bottom of that page reads the shop in your own browser and opens the form filled in.
 
 **By hand:** `python3 scripts/add_wish.py <link>` (`--help` for the rest; needs Pillow). To change how a picture is cut, set `crop` or `mat` in `data/wishlist.json` and run `prepare_media.py wish-<id>-`.
@@ -53,6 +65,9 @@ The build produces 18 complete HTML pages, including one URL per project, and co
 | `scripts/wish_parser.py` | Shop page → title, price, picture. JSON-LD, then microdata, then social tags; standard library only |
 | `scripts/add_wish.py` | Fills the gaps in a wish, frames the picture, writes `data/wishlist.json` |
 | `src/pages/wishlist-add.html`, `wishes.js` | The page for adding |
+| `scripts/wish_server.py`, `scripts/install_wishlist.sh` | The living wishlist and its installation |
+| `src/pages/wishlist-edit.html`, `wish-edit.js` | Its page for adding |
+| `scripts/wish_cards.py`, `scripts/wish_pictures.py` | How wishes and their pictures look, shared by the service and the build |
 | `scripts/wish_bookmarklet.js` | The bookmark, readable; the build puts it on that page |
 
 ## Media and PDF authoring

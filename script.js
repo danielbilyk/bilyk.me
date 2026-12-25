@@ -116,6 +116,28 @@ if (!navigator.connection?.saveData) {
     }, { once: true });
 }
 
+// Reserving a wish changes one little form, not the page. Without JavaScript the form still works.
+document.addEventListener('submit', async event => {
+    const form = event.target.closest('form.wish-reserve');
+    if (!form) return;
+    event.preventDefault();
+    const button = event.submitter || form.querySelector('button');
+    const data = new URLSearchParams(new FormData(form));
+    data.set(button.name, button.value);
+    button.disabled = true;
+    try {
+        const response = await fetch(form.action, { method: 'POST', body: data, headers: { 'X-Part': '1' } });
+        const answer = await response.text();
+        if (!response.ok) throw new Error(JSON.parse(answer).problem);
+        const card = form.closest('li');
+        form.outerHTML = answer;
+        card.querySelector('.wish-reserve button')?.focus({ preventScroll: true });
+    } catch (error) {
+        button.disabled = false;
+        button.textContent = error instanceof SyntaxError || error instanceof TypeError ? 'No connection. Again?' : error.message;
+    }
+});
+
 // The wishlist has a door for its owner. It opens nothing without the key itself.
 for (const door of document.querySelectorAll('[data-owner]')) {
     try { door.hidden = !(localStorage.getItem('wishlist-key') || document.cookie.includes('wishlist-key=')); } catch { /* A visitor. */ }

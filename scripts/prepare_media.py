@@ -10,7 +10,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from PIL import Image, ImageOps, ImageSequence
+from PIL import Image, ImageSequence
+
+from wish_pictures import square
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'static' / 'optimized'
@@ -72,22 +74,9 @@ def main():
             save(key, 'webp', encode)
 
         def tile(key, item, size):
-            # Wishlist pictures come in every shape. Each becomes a square: cut from the middle, from
-            # "crop" [left, top, side], or shown whole on a "mat" [colour, margin as a share of the side].
             def encode(target):
                 with Image.open(ROOT / item['image'].lstrip('/')) as original:
-                    picture = original.convert('RGB')
-                if 'crop' in item:
-                    left, top, side = item['crop']
-                    picture = picture.crop((left, top, left + side, top + side))
-                if 'mat' in item:
-                    colour, margin = item['mat']
-                    if colour == 'white':  # Studio white is rarely quite white: lift it, or its edge shows on the mat.
-                        picture = picture.point([min(255, round(value * 255 / 244)) for value in range(256)] * 3)
-                    inside = round(size * (1 - 2 * margin))
-                    picture = ImageOps.pad(ImageOps.contain(picture, (inside, inside)), (inside, inside), color=colour)
-                    picture = ImageOps.expand(picture, (size - inside) // 2, colour)
-                ImageOps.fit(picture, (size, size), Image.Resampling.LANCZOS).save(target, 'WEBP', quality=82, method=6)
+                    square(original.convert('RGB'), size, item.get('crop'), item.get('mat')).save(target, 'WEBP', quality=82, method=6)
             save(key, 'webp', encode)
 
         def video(key, source, width):

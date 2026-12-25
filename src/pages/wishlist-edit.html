@@ -1,0 +1,56 @@
+<main id="main-content">
+    <section class="hero">
+        <div class="hero-header">
+            {{AVATAR}}
+            <h1>Add a wish</h1>
+        </div>
+    </section>
+    <p data-resting>The wishlist is resting. Try again in a minute.</p>
+
+    <form class="wish-form" data-login method="post" action="/wishlist/login" hidden>
+        <input class="sr-only" name="username" value="wishlist" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>
+        <label class="field"><span>Password</span><input type="password" name="password" autocomplete="current-password" required></label>
+        <p class="wish-hint" data-login-hint role="alert" hidden></p>
+        <div class="wish-actions"><button class="button" type="submit">Sign in</button></div>
+    </form>
+
+    <form class="wish-form" data-wish-form novalidate hidden>
+        <label class="field"><span>Link</span><input name="link" type="text" inputmode="url" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="https://"></label>
+        <p class="wish-hint" data-hint role="status">Paste a link, and the shop fills in the rest.</p>
+        <div data-card hidden>
+            <div class="wish-card">
+                <label class="wish-photo"><img alt="" hidden><span>Photo</span><input type="file" name="photo" accept="image/*" aria-label="Photo"></label>
+                <div class="wish-fields">
+                    <label class="field"><span>Title</span><input name="title" type="text" autocomplete="off" enterkeyhint="go" maxlength="200"></label>
+                    <label class="field"><span>Price</span><input name="price" type="text" autocomplete="off" enterkeyhint="go" placeholder="€59.99"></label>
+                    <label class="field"><span>Note</span><input name="note" type="text" autocomplete="off" enterkeyhint="go" maxlength="500"></label>
+                </div>
+            </div>
+            <fieldset class="wish-filter"><legend class="sr-only">Kind</legend>{{OPTIONS}}</fieldset>
+            <div class="wish-actions">
+                <button class="button" type="submit" data-submit>Add</button>
+                <button class="button button-quiet" type="button" data-cancel>Cancel</button>
+                <button class="button button-quiet" type="button" data-remove hidden>Remove</button>
+            </div>
+        </div>
+        <div class="wish-actions" data-by-hand><button class="button button-quiet" type="button">Without a link</button></div>
+    </form>
+
+    <section class="wish-list" data-list hidden>
+        <h2>On the list</h2>
+        <ul class="wish-rows" data-rows></ul>
+    </section>
+
+    <details class="wish-bookmark" data-bookmark hidden>
+        <summary>From a shop's page in one tap</summary>
+        <p>Some shops turn robots away. This bookmark reads the page you have open and fills in the form.</p>
+        <ol>
+            <li>Copy the bookmark's address.</li>
+            <li>Bookmark this page, then edit that bookmark: call it “Wish” and replace its address with the copied one.</li>
+            <li>On a shop's page, open bookmarks and tap “Wish”.</li>
+        </ol>
+        <textarea readonly rows="3" aria-label="Address of the bookmark" data-code>{{BOOKMARK}}</textarea>
+        <div class="wish-actions"><button class="button button-quiet" type="button" data-copy>Copy</button></div>
+    </details>
+    <!--state--><!--/state-->
+</main>
