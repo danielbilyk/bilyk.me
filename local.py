@@ -11,14 +11,14 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'scripts'))
-from build import build_site, CSP, DIST, WISH_CSP
+from build import build_site, CSP, DIST
 
 lock = threading.Lock()
 last_signature = None
 
 
 def source_signature():
-    sources = [ROOT/'style.css', ROOT/'script.js', ROOT/'projects.js', ROOT/'wishes.js', ROOT/'wish-edit.js', ROOT/'scripts/wish_bookmarklet.js', ROOT/'projects.json', ROOT/'.htaccess', ROOT/'static/CV-Bilyk-Daniel.pdf']
+    sources = [ROOT/'style.css', ROOT/'script.js', ROOT/'projects.js', ROOT/'wish-edit.js', ROOT/'scripts/wish_bookmarklet.js', ROOT/'projects.json', ROOT/'.htaccess', ROOT/'static/CV-Bilyk-Daniel.pdf']
     sources += list((ROOT/'src').rglob('*.html')) + list((ROOT/'data').glob('*.json'))
     sources += list((ROOT/'scripts').glob('*.py')) + [ROOT/'static/optimized/manifest.json']
     return tuple((str(p), p.stat().st_mtime_ns, p.stat().st_size) for p in sorted(sources))
@@ -39,7 +39,7 @@ class Handler(SimpleHTTPRequestHandler):
         super().__init__(*args, directory=str(DIST), **kwargs)
 
     def end_headers(self):
-        self.send_header('Content-Security-Policy', WISH_CSP if self.path == '/wishlist/add.html' else CSP)
+        self.send_header('Content-Security-Policy', CSP)
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Referrer-Policy', 'strict-origin-when-cross-origin')
         self.send_header('X-Frame-Options', 'DENY')

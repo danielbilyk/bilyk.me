@@ -11,16 +11,12 @@ import json
 import re
 
 from html_tools import rich_text, safe_url
-from wish_cards import BUDGET, KINDS, cards, kind_options, price_label  # noqa: F401 (add_wish.py takes some from here)
+from wish_cards import BUDGET, cards, kind_options
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
 SITE_DESCRIPTION = "I like doing things. Here is a collection of some of the things I've done."
 CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
-
-# The page for adding wishes talks to GitHub and shows pictures from shops. .htaccess says the same.
-WISH_CSP = CSP.replace("img-src 'self'", "img-src 'self' https: data: blob:").replace("connect-src 'self'", "connect-src 'self' https://api.github.com")
-WISH_KEY_URL = 'https://github.com/settings/personal-access-tokens/new?name=bilyk.me%2Fwishlist&description=Lets+the+wishlist+page+start+its+workflow&target_name=danielbilyk&expires_in=366&actions=write'
 
 
 def read_json(path):
@@ -218,13 +214,7 @@ def build_site():
     page('/wishlist', 'Wishlist — Daniel Bilyk', "Things I'd be very happy to get.", content, None, 'wishlist-page',
          '<meta name="robots" content="noindex">')
     bookmark = 'javascript:' + re.sub(r'\s*\n\s*', ' ', (ROOT / 'scripts/wish_bookmarklet.js').read_text().strip())
-    known = {'wishes': wishes, 'pictures': {key: path for key, path in media.items() if re.fullmatch(r'wish-.+-320', key)}}
-    content = fill((ROOT / 'src/pages/wishlist-add.html').read_text(), {
-        'KNOWN': json.dumps(known, ensure_ascii=False).replace('<', '\\u003c'),
-        'AVATAR': avatar(), 'OPTIONS': kind_options('', {'': 'Guess'}), 'KEY_URL': escape(WISH_KEY_URL, quote=True), 'BOOKMARK': escape(bookmark)})
-    page('/wishlist/add', 'Add a wish — Daniel Bilyk', 'Only of use to Daniel.', content, None, 'wish-add-page',
-         f'<meta name="robots" content="noindex"><script src="{asset("wishes.js")}" type="module"></script>')
-    # The same page once the wishlist is alive: scripts/wish_server.py fills it in and serves it as /wishlist/add.
+    # scripts/wish_server.py fills this in and serves it as /wishlist/add. On its own it says the wishlist is resting.
     content = fill((ROOT / 'src/pages/wishlist-edit.html').read_text(), {'AVATAR': avatar(), 'OPTIONS': kind_options('things'), 'BOOKMARK': escape(bookmark)})
     page('/wishlist/edit', 'Add a wish — Daniel Bilyk', 'Only of use to Daniel.', content, None, 'wish-add-page',
          f'<meta name="robots" content="noindex"><script src="{asset("wish-edit.js")}" type="module"></script>')
@@ -247,7 +237,7 @@ def build_site():
         if path.is_relative_to(DIST.resolve()) and path.is_file():
             path.unlink()
     old_manifest.write_text(json.dumps({'files': sorted(files), 'cv_source_sha256': cv_hash}, indent=2) + '\n')
-    return len(paths) + 3, len(files)
+    return len(paths) + 2, len(files)
 
 
 if __name__ == '__main__':
