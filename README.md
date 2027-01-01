@@ -36,7 +36,7 @@ python3 scripts/build.py
 python3 -m unittest discover -s tests -v
 ```
 
-The build produces 18 complete HTML pages, including one URL per project, and copies only an explicit allowlist of public files. JavaScript enhances links into an inline article or a native mobile dialog; the routes and descriptions also work without JavaScript. Rich text is sanitized at build time with a small allowlist. Remote quotes are never fetched or interpreted as HTML by a visitor's browser.
+The build produces 19 complete HTML pages, including one URL per project, and copies only an explicit allowlist of public files. JavaScript enhances links into an inline article or a native mobile dialog; the routes and descriptions also work without JavaScript. Rich text is sanitized at build time with a small allowlist. Remote quotes are never fetched or interpreted as HTML by a visitor's browser.
 
 ## Wishlist
 

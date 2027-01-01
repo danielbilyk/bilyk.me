@@ -1,5 +1,15 @@
 [
     {
+        "id": "yalynka-2027",
+        "title": "Ялинка 2027",
+        "subtitle": "New Year Tree",
+        "year": "2026",
+        "summary": "A New Year's party hanging on a <i>PlayStation 1</i> tree.",
+        "description": "<b>The mission:</b> Fit a whole New Year's party on one tree.<br><br>Every big bauble is a contest: guess the film from a single frame, guess the fairy tale from a terrible retelling, or fan a paper fish into a frying pan. Win, and your face goes on the bauble.<br><br>Eight little games are hidden around the tree. Drag-race a Twingo, get a BMW through the TÜV, help Barbarossa cross the river he drowned in.",
+        "image": "/projects/yalynka-2027.png",
+        "link": null
+    },
+    {
         "id": "transponster",
         "title": "Transponster",
         "year": "2025",
